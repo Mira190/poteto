@@ -167,6 +167,12 @@ class KitchenLine(unittest.TestCase):
         self.assertIn(("1", "worker", "TIMEOUT"), [(r["attempt"], r["stage"], r["result"]) for r in k.rows()])
         self.assertIn("stopped at the 1-minute limit", log.read_text().split("=====")[1])
 
+    def test_default_commands_end_options_before_the_brief(self):
+        for key in ("worker_cmd", "verifier_cmd"):
+            cmd = kitchen.DEFAULT_CONFIG[key]
+            self.assertEqual(cmd[-2:], ["--", "{brief}"], key)
+            self.assertIn("Bash", cmd[cmd.index("--allowedTools") + 1], key)
+
     def test_truncated_feedback_says_so(self):
         self.assertEqual(kitchen.tail("abc", 5), "abc")
         self.assertTrue(kitchen.tail("x" * 10, 4).startswith("[6 earlier characters cut]"))
@@ -219,11 +225,32 @@ class ProveCheck(unittest.TestCase):
         ok, lines = prove_check.prove(self.d, "python3 no_print.py", None, [], None, None, 60, ["calc.py::print('x')"])
         self.assertTrue(ok, lines)
 
+    def test_read_only_git_falls_back_to_copies(self):
+        from unittest import mock
+        (self.d / "no_print.py").write_text("import pathlib, sys\nsys.exit('print' in pathlib.Path('calc.py').read_text())\n")
+        denied = subprocess.CalledProcessError(128, "git", stderr="failed to insert into database")
+        with mock.patch.object(prove_check, "snapshot", side_effect=denied):
+            ok, lines = prove_check.prove(self.d, "python3 no_print.py", None, [], None, None, 60, ["calc.py::print('x')"])
+            vacuous, _ = prove_check.prove(self.d, "true", None, [], None, None, 60, ["calc.py::print('x')"])
+        self.assertTrue(ok, lines)
+        self.assertIn("plain copies", "\n".join(lines))
+        self.assertFalse(vacuous)
+        self.assertNotIn("print", (self.d / "calc.py").read_text())
+
+    def test_fallback_restores_a_fixed_file_on_the_copy(self):
+        from unittest import mock
+        denied = subprocess.CalledProcessError(128, "git", stderr="read-only")
+        with mock.patch.object(prove_check, "snapshot", side_effect=denied):
+            ok, lines = prove_check.prove(self.d, "python3 check_add.py", self.fix, ["calc.py"], None, r"must sum", 60)
+        self.assertTrue(ok, lines)
+
     def test_unwritable_setup_explains_manual_proof(self):
-        bare = Path(tempfile.mkdtemp())
-        git("init", "-q", cwd=bare)
-        with self.assertRaises(prove_check.SetupError) as ctx:
-            prove_check.prove(bare, "true", None, [], None, None, 10, ["x.py::y"])
+        from unittest import mock
+        denied = subprocess.CalledProcessError(128, "git", stderr="read-only")
+        with mock.patch.object(prove_check, "snapshot", side_effect=denied), \
+                mock.patch.object(prove_check, "copy_trees", side_effect=OSError("read-only file system")):
+            with self.assertRaises(prove_check.SetupError) as ctx:
+                prove_check.prove(self.d, "true", None, [], None, None, 10, ["x.py::y"])
         self.assertIn("by hand", str(ctx.exception))
 
     def test_failure_must_name_the_fix(self):

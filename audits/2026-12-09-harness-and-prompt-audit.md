@@ -225,3 +225,14 @@ This audit did not run your code or prompts, so it has not measured what any cha
 2. Kitchen changes need a kitchen eval. The repo has none, so this is the first gap to close: 20–30 real tickets, cost per READY ticket, and the first-try rate.
 3. Before relaxing any check, add the failure it was written for to the tasks.
 4. Re-audit at the next model release.
+
+## Addendum: verification after the audit (same day)
+
+- **Default-model eval (R6):** mean Δ +0.29, against +0.28 before the audit. No regression.
+- **Sonnet eval (R6s):** mean Δ +0.27, skills fired 15/15. See `evals/SCORECARD.md`.
+
+**F3 confirmed and fixed.** A real kitchen run with Sonnet showed the worker denied every Bash call under `acceptEdits`. It also showed the default verifier never running: `--disallowedTools` swallowed the brief. The default commands now pass `--allowedTools Bash` and end options with `--` before the brief. After the fix the run went READY on the first attempt, at $0.14 per ready ticket.
+- This widens what an unattended agent can do in its worktree.
+- To tighten it, narrow it in `kitchen.json`, for example `Bash(python3 -m unittest:*)`.
+
+**New finding (H4, transcript evidence, 3 of 3 Sonnet runs).** `prove_check.py` failed setup whenever `.git` was read-only. Fix: fall back to plain copies.

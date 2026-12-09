@@ -2,7 +2,8 @@
 """Prove a check catches a real past mistake before you trust it.
 
 Snapshots the working tree (uncommitted and untracked files included) into two
-throwaway worktrees. In the "bug" tree the mistake is reintroduced; everything
+throwaway worktrees, or into two plain copies when the repo's .git is read-only
+(a sandboxed agent). In the "bug" tree the mistake is reintroduced; everything
 else, including your new lint rule or test, stays as it is now. The check must
 fail on the bug tree and pass on the snapshot.
 
@@ -16,6 +17,7 @@ Exit 0 = PROVEN, 1 = NOT PROVEN, 2 = usage or setup error.
 from __future__ import annotations
 
 import argparse
+import filecmp
 import os
 import re
 import shutil
@@ -50,6 +52,20 @@ def snapshot(repo: Path, tmp: Path) -> str:
     return run("-c", "user.name=prove", "-c", "user.email=prove@localhost", "commit-tree", tree, "-p", "HEAD", "-m", "snapshot")
 
 
+def copy_trees(repo: Path, good: Path, bad: Path) -> None:
+    for dest in (good, bad):
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(repo, dest, symlinks=True)
+
+
+def trees_differ(a: Path, b: Path) -> bool:
+    cmp = filecmp.dircmp(a, b, ignore=[".git"])
+    if cmp.left_only or cmp.right_only or cmp.funny_files:
+        return True
+    _, mismatch, errors = filecmp.cmpfiles(a, b, cmp.common_files, shallow=False)
+    return bool(mismatch or errors) or any(trees_differ(a / d, b / d) for d in cmp.common_dirs)
+
+
 def inject(tree: Path, spec: str) -> str | None:
     if "::" not in spec:
         return f"--inject needs PATH::TEXT, got {spec!r}"
@@ -72,10 +88,14 @@ def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path
             for wt in (good, bad):
                 git("worktree", "add", "--detach", str(wt), base, cwd=repo)
         except (subprocess.CalledProcessError, OSError) as e:
-            detail = getattr(e, "stderr", "") or str(e)
-            lines.append(f"cannot build scratch worktrees here ({detail.strip()[:200]}); likely a read-only sandbox.")
-            lines.append("Prove it by hand instead: reintroduce the violation with your edit tool, run the check and show it fail, revert, run it again and show it pass.")
-            raise SetupError("\n".join(lines)) from e
+            detail = (getattr(e, "stderr", "") or str(e)).strip()[:200]
+            try:
+                copy_trees(repo, good, bad)
+            except OSError as copy_error:
+                lines.append(f"cannot build scratch worktrees ({detail}) or copies ({copy_error}) here; likely a read-only sandbox.")
+                lines.append("Prove it by hand instead: reintroduce the violation with your edit tool, run the check and show it fail, revert, run it again and show it pass.")
+                raise SetupError("\n".join(lines)) from e
+            lines.append(f"scratch worktrees unavailable ({detail}); proved on plain copies in {tmp}")
         if fix:
             if not paths:
                 paths = [p for p in git("diff", "--name-only", f"{fix}^", fix, cwd=repo).stdout.splitlines()]
@@ -94,7 +114,7 @@ def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path
             if problem:
                 lines.append(problem)
                 return False, lines
-        if not git("status", "--porcelain", cwd=bad).stdout.strip():
+        if not trees_differ(good, bad):
             lines.append("bug tree is identical to HEAD; nothing was reintroduced")
             return False, lines
         bad_rc, bad_out = run_check(check, bad, timeout)

@@ -29,11 +29,35 @@ What the baseline gets wrong and the plugin fixes:
 | 2 | descriptions rewritten trigger-first ("Use when …"); two cases made harder because round 1 hit the ceiling | +0.26 | 14/15 |
 | 3 | sandbox write grant `Edit(//tmp/**)`, so Bash can write in eval runs | +0.26 | 12/15 |
 | 4–5 | `prove_check.py` snapshots uncommitted work, adds `--inject`, explains manual proof when sandboxed | +0.28 | 13/15 |
+| 6 | harness-audit and prompt-audit edits (audits/2026-12-09-harness-and-prompt-audit.md), default model | +0.29 | 13/15 |
+| 6s | same code, `--model sonnet` (traces confirm `claude-sonnet-5-5`) | +0.27 | 15/15 |
+| 7s | `prove_check` falls back to plain copies when `.git` is read-only; prose-audit case only, Sonnet | +0.22 (case score 0.78 → 0.94) | 3/3 |
+
+Round 6 vs round 6s, per case (with-plugin score / without / Δ; mean cost per run with vs without):
+
+| case | default model | Sonnet | Sonnet cost per run |
+|---|---|---|---|
+| comment-weeds | 1.00 / 0.60 / +0.40 | 0.93 / 0.67 / +0.27 | $0.09 vs $0.06 |
+| prose-audit | 0.94 / 0.67 / +0.28 | 0.78 / 0.44 / +0.33 | $0.16 vs $0.10 |
+| repeat-mistake | 1.00 / 0.89 / +0.11 | 0.89 / 0.78 / +0.11 | $0.13 vs $0.12 |
+| root-cause-price | 1.00 / 0.60 / +0.40 | 1.00 / 0.60 / +0.40 | $0.11 vs $0.06 |
+| vocab-coyote | 1.00 / 0.75 / +0.25 | 1.00 / 0.75 / +0.25 | $0.07 vs $0.06 |
+
+The Sonnet round found the gap fixed in round 7s. In all three prose-audit runs, `prove_check` could not create worktrees because the eval sandbox refuses writes into `.git`. Sonnet then fell back to proving by hand, and the judge did not accept that (`checks-proven-to-fire` passed 0/3). After the fallback, 2/3 runs pass. The third run's trace still reports PROVEN for both checks (the judge gave no reasoning), so that failure is probably a judge false negative. This is inferred, not measured.
+
+Kitchen end-to-end check, Sonnet worker and verifier, on a toy repo with a real rounding bug:
+- **First run: STUCK.** It exposed two bugs. The default `verifier_cmd` passed the brief right after `--disallowedTools`, which takes several values, so the CLI read the brief as a tool name and the verifier never ran. Separately, `acceptEdits` alone denies Bash in `-p` mode, so the worker could not run tests.
+- **The audit's `NO_VERDICT` logging made the first bug visible.** Before the audit, the harness would have reported "verifier rejected".
+- **After the fix** (`--allowedTools Bash`, then `--` before the brief): READY on the first attempt in 17 s, for $0.03 worker plus $0.11 verifier. The verifier re-ran the tests and called the function directly. I re-ran the branch independently and confirmed it.
+
+Eval caps: 0 of 125 earlier runs hit `max_turns` or `timeout_seconds` (max 21 of 40 turns, 55 of 900 s). They are backstops, not bounds.
 
 Lessons, all now encoded somewhere:
 - **A skill that never fires is dead weight.** The biggest single gain came from rewriting descriptions, not bodies. `check_skills.py` caps descriptions at 300 characters.
 - **Round 1's positive Δ on skills that never fired was noise.** Read the skill-invoked indicator before trusting a Δ.
 - **Cases at the ceiling measure nothing.** A case where the baseline already scores 1.0 has to be made harder before it can tell you anything.
+- **A harness tested only against fakes hides argv bugs.** Run it once for real on a cheap model; `test_default_commands_end_options_before_the_brief` now pins the fix.
+- **Sandboxes make `.git` read-only.** Any tool an agent runs must degrade to plain copies, not to prose instructions.
 - **If a proof is painful, agents skip it.** `prove_check` initially required a commit and a patch file. Snapshot plus `--inject` turned 0/3 proofs into 3/3.
 
 ## Reproduce
@@ -46,6 +70,6 @@ claude plugin eval . --runs 3 -j 6 --scaffold \
   --trust-plugin --no-publish --max-cost-usd 30
 ```
 
-A full run takes about 2 minutes and costs about $3. Open `evals/results/<timestamp>/report.html` for per-run traces and grader verdicts.
+A full run takes about 2 minutes and costs about $3. Add `--model sonnet` to test the cheaper model; it invoked the skills more often than the default model (15/15 vs 13/15). Open `evals/results/<timestamp>/report.html` for per-run traces and grader verdicts.
 
 Not covered by evals yet: /kitchen, /agent-team, /verify-app, /formal-model, /garden, /ladder-audit, /delusional, /automate-anything, /deep-first. Until each has a case with a positive Δ, treat it as unproven.
