@@ -60,6 +60,32 @@ Lessons, all now encoded somewhere:
 - **Sandboxes make `.git` read-only.** Any tool an agent runs must degrade to plain copies, not to prose instructions.
 - **If a proof is painful, agents skip it.** `prove_check` initially required a commit and a patch file. Snapshot plus `--inject` turned 0/3 proofs into 3/3.
 
+## Real repo, blind: Mira190/session-board (2026-12-09)
+
+`evals/real-repo-session-board/setup.py` sets the benchmark up:
+- It takes the public repo at a pinned commit and squashes its history, so the fix cannot be read from git log.
+- It plants three bugs and removes the two assertions that covered them.
+- It writes an ablation config whose two arms differ only by `--plugin-dir`. Both arms use Sonnet, and Opus grades the diffs blind.
+- Hidden probes fail on the planted bug and pass on the real fix. I checked both directions before the run.
+
+The three tasks are a command-smuggling hole in standing rules, a wrong attention-queue order, and an orphan check fooled by a shared path prefix. Each task ran 3 times per arm.
+
+| | with plugin | without |
+|---|---|---|
+| hidden probes pass | 9/9 | 9/9 |
+| blind judge score, mean (median) | 8.56 (9) | 8.67 (9) |
+| regression test added | 9/9 | 9/9 |
+| fix in the defective file | 9/9 | 9/9 |
+| cost, time per task | $0.091, 23 s | $0.081, 21 s |
+| a plugin skill invoked | **0/9** | - |
+
+The pre-registered rule says PRUNE for this kind of task. All 9 with-plugin runs loaded the plugin, and all 14 skills were listed in their init events. Sonnet never invoked one. It fixed each clearly reported bug in about 5 turns, wrote a regression test unprompted, and paid about 12% more for carrying the skill descriptions.
+
+What this does and does not show:
+- **Shows:** on small, well-described bugs in a tested codebase, current models already do what /root-cause asks for, so the plugin adds cost and nothing else.
+- **Does not show:** anything about vague tasks, repeated mistakes, prose-heavy repos, or the factory line. Those are the cases where the synthetic evals above measured a gain, and they still need real-repo tasks.
+- **Fit:** the gains measured so far come from cases written to fit the skills. On this real repo the agent did not need the plugin.
+
 ## Reproduce
 
 Linux needs `bubblewrap` and `socat` for the eval sandbox.
