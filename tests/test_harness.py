@@ -275,6 +275,11 @@ class Ablation(unittest.TestCase):
         self.assertEqual(ablation.run_usage(stream), {"total_cost_usd": 0.42, "num_turns": 7})
         self.assertEqual(ablation.run_usage("plain text"), {})
 
+    def test_default_agent_cmd_allows_bash_and_ends_options(self):
+        cmd = ablation.STARTER["agent_cmd"]
+        self.assertEqual(cmd[-2:], ["--", "{prompt}"])
+        self.assertIn("Bash", cmd[cmd.index("--allowedTools") + 1])
+
     def test_judge_sees_a_cut_marker(self):
         self.assertEqual(ablation.head("abc", 5), "abc")
         self.assertIn("[6 later characters cut", ablation.head("x" * 10, 4))
@@ -305,6 +310,21 @@ class Ablation(unittest.TestCase):
         diff = (out / "runs" / runs[0]["blind"] / "diff.patch").read_text()
         self.assertNotIn("<cond>", diff)
         self.assertNotRegex(ablation.blind_diff("index abc1234..def5678 100644", ["A"]), r"abc1234")
+
+    def test_a_condition_can_run_its_own_agent_command(self):
+        d = make_repo({"src/x.py": "x = 1\n"})
+        override = [sys.executable, "-c", "open('answer.txt', 'w').write('plugin arm\\n')"]
+        cfg = {"repo": "repo", "results_dir": "out", "replicates": 1, "timeout_s": 60,
+               "agent_cmd": [sys.executable, str(FAKES / "ablation_agent.py"), "{prompt}"],
+               "conditions": {"with": {"remove": [], "agent_cmd": override}, "without": {"remove": []}},
+               "tasks": [{"id": "t", "prompt": "do it", "rubric": "r"}]}
+        path = d.parent / "ablation.json"
+        path.write_text(json.dumps(cfg))
+        self.assertEqual(ablation.main(["run", str(path), "--seed", "1"]), 0)
+        _, _, out = ablation.load(str(path))
+        diffs = {r["condition"]: (out / "runs" / r["blind"] / "diff.patch").read_text() for r in ablation.read_jsonl(out / "runs.jsonl")}
+        self.assertIn("plugin arm", diffs["with"])
+        self.assertIn("sloppy", diffs["without"])
 
 
 if __name__ == "__main__":

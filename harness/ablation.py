@@ -39,7 +39,7 @@ STARTER = {
     "replicates": 3,
     "timeout_s": 1800,
     "agent_cmd": ["claude", "-p", "--output-format", "stream-json", "--verbose",
-                  "--permission-mode", "acceptEdits", "{prompt}"],
+                  "--permission-mode", "acceptEdits", "--allowedTools", "Bash", "--", "{prompt}"],
     "judge_cmd": ["claude", "-p", "--model", "opus", "{prompt}"],
     "conditions": {
         "A": {"note": "full current instructions and skills", "remove": [], "write": {}},
@@ -152,7 +152,7 @@ def cmd_run(args) -> int:
         started = time.time()
         try:
             base_sha = prepare(repo, cfg.get("base", "HEAD"), cfg["conditions"][cname], workdir)
-            agent = fill(cfg["agent_cmd"], prompt=task["prompt"])
+            agent = fill(cfg["conditions"][cname].get("agent_cmd", cfg["agent_cmd"]), prompt=task["prompt"])
             try:
                 res = sh(agent, cwd=workdir, check=False, timeout=cfg.get("timeout_s", 1800))
                 transcript, agent_rc = res.stdout + res.stderr, res.returncode
