@@ -1,6 +1,6 @@
 ---
 name: reframe
-description: Find the expert vocabulary for what the user wants (from their field and neighboring ones), teach it briefly, and rewrite the request with it. Use when intent is clear but hard to say, or before a big prompt.
+description: Use when the user describes a feel, behavior or quality they want without precise terms (game feel, UX, performance, concurrency) or asks for help wording a prompt or spec. Finds expert vocabulary and rewrites the request with testable criteria.
 ---
 You can only prompt what you can imagine, and you can only imagine what you have words for.
 

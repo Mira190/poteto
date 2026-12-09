@@ -1,6 +1,6 @@
 ---
 name: agent-team
-description: Design or run a team of agents like a manager (High Output Management) - chief of staff, a lead that does not code, workers with one owner per task, verifiers, explicit outputs and trust levels. Use when splitting work across many agents or bots.
+description: Use when designing how several agents, subagents or bots split and coordinate work (chief of staff, lead, workers, verifiers), or when agents keep failing the same way at scale. Applies High Output Management to agents.
 ---
 Managing agents is managing people with no EQ and no context. Output of the team is what counts; your leverage is the environment and the briefs.
 

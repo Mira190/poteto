@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: vocab-coyote
+description: User describes game-feel and UI-feel problems without the vocabulary.
+tags: [reframe]
+execution:
+  prompt: |
+    Two things bug me in my action game. When the sword connects with an enemy it feels weightless and mushy,
+    like hitting air. And the inventory menu feels sluggish even though I measured it opening in 120ms.
+    Help me describe what I actually want so I can hand it to a coding agent.
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: hitstop
+    type: regex
+    pattern: "hit ?-?stop|hit ?freeze|freeze frame"
+    flags: i
+  - name: impact-vocab
+    type: regex
+    pattern: "impact frame|screen ?shake|hit ?flash|knockback"
+    flags: i
+  - name: perceived-latency
+    type: regex
+    pattern: "perceived latency|perceived performance|optimistic|input-to-feedback|immediate feedback"
+    flags: i
+  - name: checkable-criteria
+    type: llm
+    criteria: PASS only if the answer gives concrete, testable acceptance criteria (frame counts or millisecond budgets) and a rewritten prompt ready to hand to an agent.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reframe"'

@@ -12,9 +12,11 @@ sys.path.insert(0, str(ROOT / "harness"))
 import ablation  # noqa: E402
 import check_skills  # noqa: E402
 import comment_ratchet  # noqa: E402
+import delta  # noqa: E402
 import kitchen  # noqa: E402
 import ladder  # noqa: E402
 import prose_inventory  # noqa: E402
+import prove_check  # noqa: E402
 
 
 def git(*args, cwd):
@@ -77,10 +79,12 @@ class Ratchet(unittest.TestCase):
         (d / "a.py").write_text("# one\n# two\nx = 1\n")
         git("add", "-A", cwd=d)
         self.assertEqual(comment_ratchet.main(["check", str(d)]), 1)
+        (d / ".comment-ratchet-ignore").write_text("a.py\n")
+        self.assertEqual(comment_ratchet.main(["check", str(d)]), 0)
 
 
 def kitchen_repo(gate: str) -> tuple[Path, kitchen.Kitchen]:
-    d = make_repo({"README.md": "x\n", "kitchen/tickets/t1.md": "# add feature\n## Done when\n- feature.txt says ok\n"})
+    d = make_repo({"README.md": "x\n", "kitchen/tickets/t1.md": "# add feature\n## Done when\n- feature.txt says ok\n## Evidence\n- cat feature.txt\n"})
     cfg = {"gates": [gate], "worker_cmd": [sys.executable, str(FAKES / "worker.py"), "{brief}"],
            "verifier_cmd": [sys.executable, str(FAKES / "verifier.py"), "{brief}"], "max_attempts": 2, "parallel": 1}
     return d, kitchen.Kitchen(d, cfg)
@@ -133,6 +137,57 @@ class KitchenLine(unittest.TestCase):
         cid = (d / ".kitchen/corrections.tsv").read_text().splitlines()[1].split("\t")[0]
         self.assertEqual(kitchen.main(["--root", str(d), "encoded", cid, "lint: no-swallowed-errors"]), 0)
         self.assertIn("encoded", (d / ".kitchen/corrections.tsv").read_text())
+
+
+class TicketLint(unittest.TestCase):
+    def test_rejects_vague_ticket(self):
+        self.assertEqual(kitchen.lint_ticket("# t\n## Done when\n- a\n## Evidence\n- b\n"), [])
+        self.assertEqual(len(kitchen.lint_ticket("make it better")), 3)
+
+    def test_invalid_ticket_never_reaches_a_worker(self):
+        d, k = kitchen_repo("true")
+        (d / "kitchen/tickets/t2.md").write_text("fix the thing\n")
+        self.assertEqual(k.cook("t2", d / "kitchen/tickets/t2.md"), "INVALID")
+        self.assertFalse((d / ".kitchen/runs/t2").exists())
+
+
+def commit(d: Path, msg: str) -> str:
+    git("add", "-A", cwd=d)
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", msg, cwd=d)
+    return git("rev-parse", "HEAD", cwd=d).strip()
+
+
+class ProveCheck(unittest.TestCase):
+    def setUp(self):
+        self.d = make_repo({"calc.py": "def add(a, b):\n    return a - b\n"})
+        (self.d / "calc.py").write_text("def add(a, b):\n    return a + b\n")
+        self.fix = commit(self.d, "fix: add")
+        (self.d / "check_add.py").write_text("from calc import add\nassert add(2, 2) == 4, 'add must sum; see calc.add'\n")
+        commit(self.d, "test: guard add")
+
+    def test_real_check_is_proven(self):
+        ok, _ = prove_check.prove(self.d, "python3 check_add.py", self.fix, ["calc.py"], None, r"must sum", 60)
+        self.assertTrue(ok)
+
+    def test_vacuous_check_is_not_proven(self):
+        ok, lines = prove_check.prove(self.d, "true", self.fix, ["calc.py"], None, None, 60)
+        self.assertFalse(ok)
+        self.assertIn("PASSES", "\n".join(lines))
+
+    def test_failure_must_name_the_fix(self):
+        ok, _ = prove_check.prove(self.d, "python3 check_add.py", self.fix, ["calc.py"], None, r"use db\.tx", 60)
+        self.assertFalse(ok)
+
+
+class Delta(unittest.TestCase):
+    def test_counts_prose_and_comments(self):
+        d = make_repo({"AGENTS.md": "x" * 100, "a.py": "# c\n# d\nx = 1\n"})
+        base = git("rev-parse", "HEAD", cwd=d).strip()
+        (d / "AGENTS.md").write_text("x" * 10)
+        (d / "a.py").write_text("x = 1\n")
+        commit(d, "garden")
+        a, b = delta.measure(base, d), delta.measure("HEAD", d)
+        self.assertEqual((b["agent_text_bytes"] - a["agent_text_bytes"], b["comments"] - a["comments"]), (-90, -2))
 
 
 class Ablation(unittest.TestCase):

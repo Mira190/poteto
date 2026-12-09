@@ -1,6 +1,6 @@
 ---
 name: garden
-description: Recurring codebase gardening - make the repo more deterministic, verifiable and token-efficient for agents, one small proven PR per session. Pair with /loop or a scheduled task.
+description: Use for routine codebase cleanup, tech-debt or maintenance sessions, or scheduled upkeep. Ships one small proven PR that makes the repo more deterministic and token-efficient for agents: dead code, comments, prose, repeated mistakes.
 ---
 Every team needs a gardener. Agents copy what exists, so weeds spread fast.
 
@@ -13,6 +13,6 @@ Each session, pick at most one bed and ship one PR:
 5. Ladder: `python3 ${CLAUDE_PLUGIN_ROOT}/harness/ladder.py .`; climb one rung if a past bug justifies it (/ladder-audit).
 6. Verification drift: re-run the project's verify skill; fix what drifted.
 
-Rules: the PR must be behavior-preserving or prove its behavior change; every new check must fail on a real past violation; report bytes of agent-facing text and comments removed.
+Every new check must pass `${CLAUDE_PLUGIN_ROOT}/harness/prove_check.py`. Report `python3 ${CLAUDE_PLUGIN_ROOT}/harness/delta.py <trunk>` in the PR body.
 
 Schedule it: `/loop 1d /garden`, or a scheduled task running `claude -p "/garden"` on a fresh checkout.

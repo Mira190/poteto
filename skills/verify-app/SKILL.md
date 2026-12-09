@@ -1,6 +1,6 @@
 ---
 name: verify-app
-description: Generate a project-local verification skill so agents can launch, drive and observe the real app (CLI, server, browser via CDP/Playwright, desktop) and attach evidence, plus a feature map. Run it once end to end before handing over.
+description: Use when an agent cannot see its own work run, before large changes to an app, or when asked how to test or verify end to end. Generates a project verify skill (launch, drive, evidence, cleanup) and feature map, then runs it once.
 ---
 Verification is the most important skill in the toolkit. An agent that cannot see its work run will ship slop.
 

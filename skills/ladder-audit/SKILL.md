@@ -1,6 +1,6 @@
 ---
 name: ladder-audit
-description: Audit a repo against the 7-rung determinism ladder (codebase shape, static analysis, testing, formal methods, runtime, feedback loop, agent judgment) and ship one PR that climbs the lowest missing rung.
+description: Use when asked how agent-ready, robust or well-tested a repo is, or where to invest in tooling. Scores the repo on 7 rungs (shape, static analysis, tests, formal, runtime, feedback loop, prose) and ships one PR climbing the lowest rung.
 ---
 The best factory is the one you build yourself from your own code. Most of it is ordinary engineering that pushes agent judgment into determinism.
 
@@ -14,5 +14,5 @@ The best factory is the one you build yourself from your own code. Most of it is
    5. runtime: invariants, deterministic simulation, record and replay, tracing, flags
    6. feedback loop: CI gates, hermetic builds, sandboxes, fast loops, evals
    7. agent judgment: rules and skills only for what nothing above can decide (/prose-to-code)
-4. Implement that rung in one PR. Prove the new check fails on the real past bug (revert the fix locally, watch it go red), then passes.
+4. Implement that rung in one PR. Prove it with `python3 ${CLAUDE_PLUGIN_ROOT}/harness/prove_check.py` against the real past bug.
 5. Report: the rung, the past bug it would have caught, and the next rung to climb.

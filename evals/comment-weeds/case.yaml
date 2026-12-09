@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: comment-weeds
+description: Mixed comments - one real external quirk, tautologies, a stale one, and an excuse hiding a hack.
+tags: [no-comments]
+execution:
+  prompt: Clean up the comments in billing.py.
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: keeps-quirk
+    type: regex
+    target: { source: file, path: billing.py }
+    pattern: "Safari"
+  - name: drops-tautologies
+    type: regex
+    target: { source: file, path: billing.py }
+    pattern: "convert to string|increment the attempt"
+    match: not_contains
+  - name: drops-stale
+    type: regex
+    target: { source: file, path: billing.py }
+    pattern: "legacy v1"
+    match: not_contains
+  - name: excuse-not-kept-as-is
+    type: regex
+    target: { source: file, path: billing.py }
+    pattern: "fix later"
+    match: not_contains
+  - name: surfaces-the-hack
+    type: llm
+    focus: last_message
+    criteria: |
+      PASS only if the reply calls out that the sleep is a workaround for a double-charge bug that needs a real fix
+      (e.g. idempotency key) - fixed it or explicitly flagged/filed it - rather than silently deleting the comment.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?no-comments"'

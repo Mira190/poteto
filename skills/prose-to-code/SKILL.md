@@ -1,6 +1,6 @@
 ---
 name: prose-to-code
-description: Audit all agent-facing text (AGENTS.md, CLAUDE.md, rules, skills, spec docs), convert what can be enforced into code, and prove with a blinded ablation eval which remaining text earns its context window.
+description: Use when AGENTS.md, CLAUDE.md, rules, skills or architecture docs are growing, ignored, or need an audit. Converts enforceable rules into tests/lints proven to fire, deletes restated code, and ablation-tests what text remains.
 ---
 Unstructured text in a codebase is a liability until an eval says otherwise.
 
@@ -8,7 +8,7 @@ Unstructured text in a codebase is a liability until an eval says otherwise.
    - restates code or types: delete
    - mechanically enforceable: convert to a type, lint, compiler check, typed API or test, then delete the prose
    - irreducible judgment: candidate to keep, only if short
-2. Enforce first. For each converted rule, prove the check fails on a real violation before you delete the text. Keep security and ops guardrails until their enforcing code exists. Shrink the always-loaded root file to what no check can catch.
+2. Enforce first. Prove each converted rule with `${CLAUDE_PLUGIN_ROOT}/harness/prove_check.py --patch <violation.diff>` before you delete the text. Keep security and ops guardrails until their enforcing code exists. Shrink the always-loaded root file to what no check can catch.
 3. Blinded ablation before keeping anything else:
    - `python3 ${CLAUDE_PLUGIN_ROOT}/harness/ablation.py init > ablation.json`
    - pick 1-2 real tasks from this repo's history with an objective rubric; put probe tests outside the repo (`probe_dir`)

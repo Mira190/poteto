@@ -7,12 +7,14 @@ deleting everything in one PR (Matt Pocock's ratchet, @poteto's weedkiller).
     python3 harness/comment_ratchet.py check  [repo] [--baseline .comment-baseline.json]
     python3 harness/comment_ratchet.py update [repo]     # lower the baseline after a cleanup
 
-Lines containing `KEEP:` are exempt (browser quirks, decision records that
+Lines containing `KEEP:` are exempt, and so are files matching a glob in
+.comment-ratchet-ignore (fixtures whose comments are test data). (browser quirks, decision records that
 truly belong next to the code). New files start at zero allowed comments.
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import re
 import subprocess
@@ -54,9 +56,19 @@ def tracked(repo: Path) -> list[str]:
         return [str(p.relative_to(repo)) for p in repo.rglob("*") if p.is_file() and ".git" not in p.parts]
 
 
+def ignored(repo: Path) -> list[str]:
+    path = repo / ".comment-ratchet-ignore"
+    if not path.exists():
+        return []
+    return [line.strip() for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
+
+
 def measure(repo: Path) -> dict[str, int]:
     counts = {}
+    skip = ignored(repo)
     for rel in tracked(repo):
+        if any(fnmatch.fnmatch(rel, g) for g in skip):
+            continue
         marker = LINE.get(Path(rel).suffix)
         if not marker:
             continue

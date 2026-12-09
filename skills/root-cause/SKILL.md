@@ -1,6 +1,6 @@
 ---
 name: root-cause
-description: Fix bugs at the root cause instead of the quickest patch, because agents copy band-aids. Use for any bug fix, regression, or "smallest possible change" request.
+description: Use for any bug, crash, exception, regression or production incident, especially when asked for a quick, minimal or hotfix change. Fixes the root cause instead of a band-aid the next agent will copy, and leaves a regression test.
 ---
 Quick fixes considered harmful. A band-aid becomes a pattern the next agent copies, and soon it is everywhere. Agents make doing the right thing cheap, so the old calculus of "no time to fix it properly" no longer holds.
 

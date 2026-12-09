@@ -13,6 +13,7 @@ Rebuilt from first principles in @poteto's talks and posts (Sep-Dec 2026):
 
     python3 harness/kitchen.py init                       write kitchen.json + kitchen/tickets/
     python3 harness/kitchen.py run [--only ID] [-j N]     worker -> gates -> verifier, per ticket
+    python3 harness/kitchen.py lint                       every ticket has a title, Done when and Evidence bullets
     python3 harness/kitchen.py status                     latest state of every ticket
     python3 harness/kitchen.py sample [N]                 pick verified branches for a human taste
     python3 harness/kitchen.py correct "agent did X"      log a correction to encode later
@@ -50,6 +51,22 @@ DEFAULT_CONFIG = {
 }
 
 LOCK = threading.Lock()
+TICKET_SECTIONS = ("## Done when", "## Evidence")
+
+
+def lint_ticket(text: str) -> list[str]:
+    errors = []
+    if not re.search(r"^# \S", text, re.MULTILINE):
+        errors.append("missing a '# Title' line")
+    for heading in TICKET_SECTIONS:
+        m = re.search(rf"^{re.escape(heading)}\s*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL | re.IGNORECASE)
+        if not m:
+            errors.append(f"missing '{heading}' section")
+        elif not re.search(r"^\s*[-*]\s+\S", m.group(1), re.MULTILINE):
+            errors.append(f"'{heading}' needs at least one '- ' bullet with an observable outcome")
+    return errors
+
+
 VERDICT = re.compile(r"^\s*VERDICT:\s*(PASS\+NOTES|PASS|FAIL)\s*$", re.MULTILINE)
 
 
@@ -101,6 +118,10 @@ class Kitchen:
 
     def cook(self, tid: str, path: Path) -> str:
         ticket = path.read_text()
+        problems = lint_ticket(ticket)
+        if problems:
+            self.log(tid, 0, "ticket", "INVALID", "; ".join(problems))
+            return "INVALID"
         branch = self.cfg["branch_prefix"] + tid
         base = self.git("rev-parse", self.cfg["trunk"])
         feedback = ""
@@ -187,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--only", action="append")
     r.add_argument("-j", type=int)
     sub.add_parser("status")
+    sub.add_parser("lint")
     s = sub.add_parser("sample")
     s.add_argument("n", nargs="?", type=int, default=3)
     c = sub.add_parser("correct")
@@ -209,6 +231,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     k = load(root)
+    if args.cmd == "lint":
+        bad = 0
+        for p in k.tickets().values():
+            for problem in lint_ticket(p.read_text()):
+                print(f"{p.relative_to(root)}: {problem}")
+                bad += 1
+        print("tickets ok" if not bad else f"{bad} problem(s)")
+        return 1 if bad else 0
+
     if args.cmd == "run":
         tickets = k.tickets()
         done = {t for t, r in k.latest().items() if r["stage"] == "ticket" and r["result"] == "READY"}

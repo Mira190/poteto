@@ -1,6 +1,6 @@
 ---
 name: no-comments
-description: Weedkiller for code comments. Classify every comment (tautology, excuse, stale, decision record, real quirk), delete or encode them, file issues for the hacks they excuse, and add a ratchet so they do not come back.
+description: Use whenever the user asks to clean up, review, tidy, reduce or remove code comments or docstrings. Classifies each comment, deletes noise, fixes or files the hacks comments excuse, keeps real external quirks, adds a ratchet.
 ---
 Agents use comments as permission. A comment excusing a temporary workaround spreads like a weed.
 

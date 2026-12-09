@@ -1,6 +1,6 @@
 ---
 name: formal-model
-description: Model a bug-prone state machine, protocol or concurrent flow (TLA+, Lean, Z3, or an executable model), replay a real past bug in the model, and wire the check into CI. Also draws the statechart.
+description: Use when bugs come from state machines, retries, concurrency, sync, distributed protocols or parsers, or when asked to prove an invariant. Models it (TLA+, Lean, Z3 or executable model), replays a real past bug, wires it into CI.
 ---
 Tests check examples; models check every reachable state. Use them where real bugs came from concurrency, retries, sync, or state machines. Not a silver bullet.
 

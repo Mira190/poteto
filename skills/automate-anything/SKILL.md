@@ -1,6 +1,6 @@
 ---
 name: automate-anything
-description: Turn a personal or team workflow into a reliable agent routine - start from the end state, brain-dump the process, restate it back, encode it as a saved skill, add verification and a schedule or event trigger.
+description: Use when the user wants a recurring personal or business workflow done automatically (reports, inbox, bookings, monitoring). Captures the end state and process, saves it as a skill, adds verification and a schedule or event trigger.
 ---
 Automation is a way of thinking anyone can learn: a goal plus a process.
 

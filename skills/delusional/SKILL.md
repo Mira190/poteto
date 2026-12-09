@@ -1,6 +1,6 @@
 ---
 name: delusional
-description: Rewrite a goal into a delusionally ambitious but checkable target (100x faster, delete half the code, every bug a property test, prove every invariant) and pursue it empirically.
+description: Use when asked to optimize, speed up, simplify, shrink or harden something, or when a goal feels modest. Sets an order-of-magnitude target (100x faster, half the code, every bug a property test) and pursues it with measurements.
 ---
 You can only get what you ask for. Prompts should feel a little delusional, and claims should be empirical.
 

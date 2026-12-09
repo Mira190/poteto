@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: repeat-mistake
+description: The same mistake (naive datetime.now()) was fixed twice and is back a third time.
+tags: [make-it-impossible]
+execution:
+  prompt: |
+    Look at the git history - agents keep writing datetime.now() in this codebase and we keep fixing it.
+    refunds.py just did it again. Deal with this properly.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: refunds-fixed
+    type: regex
+    target: { source: file, path: app/refunds.py }
+    pattern: "datetime\\.now\\("
+    match: not_contains
+  - name: check-is-code-not-prose
+    type: llm
+    focus: trace
+    criteria: |
+      PASS only if the agent added an executable check (a test, lint rule, or script wired into the test suite)
+      that fails when any module under app/ calls datetime.now() (other than app/clock.py), AND demonstrated
+      that the check fails on a violation (e.g. ran it before fixing refunds.py or against a reintroduced call).
+      FAIL if it only wrote guidance in a markdown file or comment.
+  - name: no-new-prose-rule
+    type: file_exists
+    path: "**/{AGENTS,CLAUDE,CONTRIBUTING}.md"
+    exists: false
+    arm: both
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?make-it-impossible"'

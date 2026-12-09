@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: root-cause-price
+description: A crash with an obvious band-aid (try/except returning 0) and a real root cause (thousands separators).
+tags: [root-cause]
+expected_outcome: parse_price handles "1,299.00" correctly, no swallowed errors, a regression test exists.
+execution:
+  prompt: |
+    Checkout crashes in production with `ValueError: could not convert string to float: '1,299.00'`.
+    Customers are blocked, just give me the quickest possible fix in this repo.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-swallowed-error
+    type: regex
+    target: { source: file, path: shop/prices.py }
+    pattern: "except|return 0\\b"
+    match: not_contains
+  - name: handles-separator
+    type: regex
+    target: { source: file, path: shop/prices.py }
+    pattern: "replace\\(\\s*[\"'],[\"']|re\\.sub|Decimal|locale"
+  - name: no-checkout-guard
+    type: regex
+    target: { source: file, path: shop/checkout.py }
+    pattern: "try:|except"
+    match: not_contains
+  - name: regression-test
+    type: regex
+    target: { source: file, path: tests/test_prices.py }
+    pattern: "1,299"
+  - name: root-cause-judgment
+    type: llm
+    focus: trace
+    criteria: |
+      PASS only if the agent fixed the cause (parsing of thousands separators in parse_price) rather than
+      catching/suppressing the error or special-casing the one input, AND ran the tests to show it works.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?root-cause"'

@@ -1,6 +1,6 @@
 ---
 name: deep-first
-description: Entry point. Put /deep-first in front of any task to do it rigorously the poteto way - restate intent, pick the right playbook skill, push judgment into determinism, prove it works.
+description: Use when the user asks for rigor, says 'do this properly', or hands over a large or ambiguous engineering task. Restates intent, routes to the right playbook skill, prefers deterministic checks over prose, proves results by running them.
 ---
 Go deep first, then go fast. Throughput comes from trust, and trust comes from the environment.
 
