@@ -4,7 +4,7 @@ description: Use whenever the user asks to clean up, review, tidy, reduce or rem
 ---
 Agents use comments as permission. A comment excusing a temporary workaround spreads like a weed.
 
-1. Scope: a directory or the whole repo. Spawn the comment-weeder agent (`${CLAUDE_PLUGIN_ROOT}/agents/comment-weeder.md`) to classify every comment:
+1. Scope: a directory or the whole repo. Classify every comment; for more files than you can read in a few tool calls, hand the scan to the comment-weeder agent (`${CLAUDE_PLUGIN_ROOT}/agents/comment-weeder.md`) and keep its table:
    - tautology: restates the code: delete
    - stale: refers to code or behavior that no longer exists: delete
    - excuse: justifies a hack: delete, and fix the hack now if small, else file an issue

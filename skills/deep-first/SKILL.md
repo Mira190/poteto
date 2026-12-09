@@ -1,10 +1,10 @@
 ---
 name: deep-first
-description: Use when the user asks for rigor, says 'do this properly', or hands over a large or ambiguous engineering task. Restates intent, routes to the right playbook skill, prefers deterministic checks over prose, proves results by running them.
+description: Use when the user asks for rigor, says 'do this properly', or hands over a large or ambiguous engineering task. Holds the user's scope, routes to the right playbook skill, prefers deterministic checks over prose, proves results by running them.
 ---
 Go deep first, then go fast. Throughput comes from trust, and trust comes from the environment.
 
-1. Restate the goal in your own words and the smallest change that fully meets it. If the user's intent is fuzzy, run /reframe first.
+1. Deliver what the user asked for, at the scope they meant. Make routine judgment calls yourself; check in only when different readings lead to materially different work. If the intent is fuzzy, run /reframe first.
 2. Route. Pick the first row that fits and read that skill in full before acting:
 
 | situation | skill |

@@ -13,4 +13,4 @@ For each, output one row: `file:line | label | action | one-line reason`.
 - quirk: external fact the code cannot express (browser, OS, vendor bug) -> keep as `KEEP:`
 
 Also list comments that claim a constraint ("must", "never", "always", "assumes") with the type, assertion or test that would encode it.
-Be strict. Most comments do not earn their place. Do not edit files.
+`quirk` needs an external fact the code cannot show; if a comment could be read two ways, give your best label and say in the reason what would settle it. Do not edit files.

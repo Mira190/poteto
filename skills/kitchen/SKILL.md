@@ -16,7 +16,7 @@ One file per ticket in `kitchen/tickets/<id>.md`; `kitchen.py lint` enforces the
 ## 3. Cook
 Unattended: `python3 ${CLAUDE_PLUGIN_ROOT}/harness/kitchen.py run -j 3`. A STUCK ticket means the environment is missing a check or a way to run the app.
 
-In-session instead: you are the lead and you do not write code. For each ticket spawn one worker with the Agent tool, `isolation: "worktree"`, briefed to read `${CLAUDE_PLUGIN_ROOT}/agents/worker.md`. Run the gates yourself on its branch. Then spawn the verifier agent (`${CLAUDE_PLUGIN_ROOT}/agents/verifier.md`) on the same branch. Review its verdict, not the diff.
+In-session instead: you are the lead. Hand a ticket to a worker when it is sizeable and independent of the others; a ticket you can finish in a handful of tool calls, do yourself and still send it through the gates and the verifier. Run at most 3 workers at once (the same as `kitchen.py run -j 3`). For each delegated ticket spawn one worker with the Agent tool, `isolation: "worktree"`, briefed to read `${CLAUDE_PLUGIN_ROOT}/agents/worker.md`. Run the gates yourself on its branch. Then spawn the verifier agent (`${CLAUDE_PLUGIN_ROOT}/agents/verifier.md`) on the same branch. Review its verdict, not the diff.
 
 ## 4. Taste a sample
 `kitchen.py sample 3` picks verified branches. Look at evidence (screenshots, videos, logs) first, code second. You cannot taste every dish.

@@ -131,6 +131,46 @@ class KitchenLine(unittest.TestCase):
         d, k = kitchen_repo("true")
         self.assertEqual(k.cook("t1", d / "kitchen/tickets/t1.md"), "STUCK")
 
+    def test_json_output_records_spend_and_reads_verdict(self):
+        import io
+        import os
+        from contextlib import redirect_stdout
+        os.environ.update(FAKE_WORKER="good", FAKE_JSON="1")
+        d, k = kitchen_repo("true")
+        self.assertEqual(k.cook("t1", d / "kitchen/tickets/t1.md"), "PASS")
+        details = " ".join(r["detail"] for r in k.rows())
+        self.assertIn("cost=$0.2500 turns=4", details)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            kitchen.main(["--root", str(d), "stats"])
+        self.assertIn("$0.35 per ready ticket", buf.getvalue())
+
+    def test_missing_verdict_is_not_reported_as_a_rejection(self):
+        import os
+        d, k = kitchen_repo("true")
+        log = d / ".kitchen/briefs.txt"
+        os.environ.update(FAKE_WORKER="good", FAKE_VERDICT="NONE", FAKE_VERDICT_ONCE=str(d / ".kitchen/once"),
+                          FAKE_BRIEF_LOG=str(log))
+        self.assertEqual(k.cook("t1", d / "kitchen/tickets/t1.md"), "PASS")
+        self.assertIn(("1", "verifier", "NO_VERDICT"), [(r["attempt"], r["stage"], r["result"]) for r in k.rows()])
+        second = log.read_text().split("=====")[1]
+        self.assertIn("ended without a verdict", second)
+        self.assertNotIn("rejected", second)
+
+    def test_timeout_is_logged_and_told_to_the_next_attempt(self):
+        import os
+        d, k = kitchen_repo("true")
+        k.cfg["timeout_s"] = 2
+        log = d / ".kitchen/briefs.txt"
+        os.environ.update(FAKE_WORKER="hang", FAKE_BRIEF_LOG=str(log))
+        self.assertEqual(k.cook("t1", d / "kitchen/tickets/t1.md"), "PASS")
+        self.assertIn(("1", "worker", "TIMEOUT"), [(r["attempt"], r["stage"], r["result"]) for r in k.rows()])
+        self.assertIn("stopped at the 1-minute limit", log.read_text().split("=====")[1])
+
+    def test_truncated_feedback_says_so(self):
+        self.assertEqual(kitchen.tail("abc", 5), "abc")
+        self.assertTrue(kitchen.tail("x" * 10, 4).startswith("[6 earlier characters cut]"))
+
     def test_corrections_ledger(self):
         d, _ = kitchen_repo("true")
         self.assertEqual(kitchen.main(["--root", str(d), "correct", "agent wrapped fetch in try/except"]), 0)
@@ -203,6 +243,15 @@ class Delta(unittest.TestCase):
 
 
 class Ablation(unittest.TestCase):
+    def test_usage_comes_from_the_stream_result_event(self):
+        stream = '{"type":"assistant"}\nnot json\n{"type":"result","total_cost_usd":0.42,"num_turns":7}\n'
+        self.assertEqual(ablation.run_usage(stream), {"total_cost_usd": 0.42, "num_turns": 7})
+        self.assertEqual(ablation.run_usage("plain text"), {})
+
+    def test_judge_sees_a_cut_marker(self):
+        self.assertEqual(ablation.head("abc", 5), "abc")
+        self.assertIn("[6 later characters cut", ablation.head("x" * 10, 4))
+
     def test_full_loop_prefers_text_that_helps(self):
         d = make_repo({"AGENTS.md": "Be careful.\n", "src/x.py": "x = 1\n"})
         probes = d.parent / "probes"

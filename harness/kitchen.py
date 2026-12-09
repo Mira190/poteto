@@ -41,8 +41,8 @@ DEFAULT_CONFIG = {
     "tickets_dir": "kitchen/tickets",
     "state_dir": ".kitchen",
     "gates": ["python3 harness/check_skills.py ."],
-    "worker_cmd": ["claude", "-p", "--permission-mode", "acceptEdits", "{brief}"],
-    "verifier_cmd": ["claude", "-p", "--permission-mode", "acceptEdits",
+    "worker_cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits", "{brief}"],
+    "verifier_cmd": ["claude", "-p", "--output-format", "json", "--permission-mode", "acceptEdits",
                      "--disallowedTools", "Edit,Write,NotebookEdit", "{brief}"],
     "max_attempts": 3,
     "parallel": 3,
@@ -68,6 +68,33 @@ def lint_ticket(text: str) -> list[str]:
 
 
 VERDICT = re.compile(r"^\s*VERDICT:\s*(PASS\+NOTES|PASS|FAIL)\s*$", re.MULTILINE)
+COST = re.compile(r"cost=\$(\d+(?:\.\d+)?)")
+
+
+def tail(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return f"[{len(text) - limit} earlier characters cut]\n" + text[-limit:]
+
+
+def read_agent_output(stdout: str) -> tuple[str, dict]:
+    try:
+        obj = json.loads(stdout)
+    except ValueError:
+        return stdout, {}
+    if not isinstance(obj, dict) or "result" not in obj:
+        return stdout, {}
+    usage = {k: obj[k] for k in ("total_cost_usd", "num_turns") if isinstance(obj.get(k), (int, float))}
+    return str(obj.get("result") or ""), usage
+
+
+def usage_note(usage: dict) -> str:
+    parts = []
+    if "total_cost_usd" in usage:
+        parts.append(f"cost=${usage['total_cost_usd']:.4f}")
+    if "num_turns" in usage:
+        parts.append(f"turns={usage['num_turns']}")
+    return " ".join(parts)
 
 
 class Kitchen:
@@ -97,21 +124,23 @@ class Kitchen:
         d = self.root / self.cfg["tickets_dir"]
         return {p.stem: p for p in sorted(d.glob("*.md"))} if d.is_dir() else {}
 
-    def agent(self, cmd: list[str], brief: str, cwd: Path, out: Path) -> tuple[int | str, str]:
+    def agent(self, cmd: list[str], brief: str, cwd: Path, out: Path) -> tuple[int | str, str, dict]:
         argv = [part.replace("{brief}", brief) for part in cmd]
         try:
             r = subprocess.run(argv, cwd=cwd, text=True, capture_output=True, stdin=subprocess.DEVNULL, timeout=self.cfg["timeout_s"])
-            text, rc = r.stdout + ("\n" + r.stderr if r.stderr else ""), r.returncode
+            text, usage = read_agent_output(r.stdout)
+            rc = r.returncode
+            out.write_text(r.stdout + ("\n" + r.stderr if r.stderr else ""))
+            return rc, text + ("\n" + r.stderr if r.stderr else ""), usage
         except subprocess.TimeoutExpired:
-            text, rc = "timed out", "timeout"
-        out.write_text(text)
-        return rc, text
+            out.write_text(f"stopped by the harness after {self.cfg['timeout_s']}s")
+            return "timeout", "", {}
 
     def gates(self, cwd: Path) -> tuple[bool, str]:
         report = []
         for gate in self.cfg["gates"]:
             r = subprocess.run(["bash", "-lc", gate], cwd=cwd, text=True, capture_output=True, timeout=self.cfg["timeout_s"])
-            report.append(f"$ {gate}\n(exit {r.returncode})\n{(r.stdout + r.stderr)[-3000:]}")
+            report.append(f"$ {gate}\n(exit {r.returncode})\n{tail(r.stdout + r.stderr, 3000)}")
             if r.returncode != 0:
                 return False, "\n".join(report)
         return True, "\n".join(report)
@@ -133,41 +162,50 @@ class Kitchen:
             self.git("worktree", "remove", "--force", str(wt), check=False)
             self.git("worktree", "add", "-B", branch, str(wt), base)
             try:
-                brief = (HERE / "worker.md").read_text().format(ticket=ticket, feedback=feedback, evidence_dir=evidence)
-                rc, _ = self.agent(self.cfg["worker_cmd"], brief, wt, run / "worker.txt")
+                minutes = max(1, round(self.cfg["timeout_s"] / 60))
+                brief = (HERE / "worker.md").read_text().format(ticket=ticket, feedback=feedback, evidence_dir=evidence,
+                                                                 minutes=minutes)
+                rc, _, usage = self.agent(self.cfg["worker_cmd"], brief, wt, run / "worker.txt")
+                stopped = (f"The previous attempt was stopped at the {minutes}-minute limit and its worktree was "
+                           "discarded; aim for a smaller first commit.\n") if rc == "timeout" else ""
                 if self.git("status", "--porcelain", cwd=wt):
                     self.git("add", "-A", cwd=wt)
                     self.git("-c", "user.name=kitchen", "-c", "user.email=kitchen@localhost", "commit", "-q", "-m",
                              f"wip({tid}): uncommitted worker output", cwd=wt)
                 head = self.git("rev-parse", "HEAD", cwd=wt)
                 if head == base:
-                    self.log(tid, attempt, "worker", "NO_CHANGE", f"rc={rc}")
-                    feedback = "Previous attempt produced no commit. If the ticket is wrong, explain why in EVIDENCE.md."
+                    self.log(tid, attempt, "worker", "TIMEOUT" if stopped else "NO_CHANGE", f"rc={rc} {usage_note(usage)}".strip())
+                    feedback = stopped + "Previous attempt produced no commit. If the ticket is wrong, explain why in EVIDENCE.md."
                     continue
-                self.log(tid, attempt, "worker", "DONE", f"rc={rc} head={head[:10]}")
+                self.log(tid, attempt, "worker", "TIMEOUT" if stopped else "DONE", f"rc={rc} head={head[:10]} {usage_note(usage)}".strip())
                 ok, gate_report = self.gates(wt)
                 (run / "gates.txt").write_text(gate_report)
                 self.log(tid, attempt, "gates", "PASS" if ok else "FAIL")
                 if not ok:
-                    feedback = f"A previous attempt failed the repo gates. Fix the cause, not the check:\n{gate_report[-4000:]}"
+                    feedback = stopped + f"A previous attempt failed the repo gates. Fix the cause, not the check:\n{tail(gate_report, 4000)}"
                     continue
                 vbrief = (HERE / "verifier.md").read_text().format(ticket=ticket, base=base[:12], evidence_dir=evidence,
                                                                      gates="\n".join(self.cfg["gates"]))
                 before = self.git("status", "--porcelain", "--untracked-files=no", cwd=wt)
-                _, vtext = self.agent(self.cfg["verifier_cmd"], vbrief, wt, run / "verifier.txt")
+                vrc, vtext, vusage = self.agent(self.cfg["verifier_cmd"], vbrief, wt, run / "verifier.txt")
                 if self.git("rev-parse", "HEAD", cwd=wt) != head or self.git("status", "--porcelain", "--untracked-files=no", cwd=wt) != before:
                     self.log(tid, attempt, "verifier", "TAMPERED", "verifier changed the checkout")
                     feedback = "The verifier session modified code; rerunning with a fresh worker."
                     continue
                 found = VERDICT.findall(vtext)
-                verdict = found[-1] if found else "FAIL"
-                self.log(tid, attempt, "verifier", verdict, "" if found else "no VERDICT line")
+                verdict = found[-1] if found else ("TIMEOUT" if vrc == "timeout" else "NO_VERDICT")
+                self.log(tid, attempt, "verifier", verdict, f"rc={vrc} {usage_note(vusage)}".strip())
                 if verdict.startswith("PASS"):
                     if self.cfg["push"]:
                         self.git("push", "-u", "origin", branch, cwd=wt, check=False)
                     self.log(tid, attempt, "ticket", "READY", branch)
                     return verdict
-                feedback = f"A fresh verifier rejected the previous attempt:\n{vtext[-4000:]}"
+                if found:
+                    feedback = stopped + f"A fresh verifier rejected the previous attempt:\n{tail(vtext, 4000)}"
+                else:
+                    feedback = stopped + ("The previous attempt passed the gates, but the verifier ended without a verdict "
+                                          f"(exit {vrc}), so the change is unproven. Make the evidence in EVIDENCE.md easy "
+                                          "to reproduce.")
             finally:
                 self.git("worktree", "remove", "--force", str(wt), check=False)
         self.log(tid, self.cfg["max_attempts"], "ticket", "STUCK", "needs a human or a better environment")
@@ -293,12 +331,16 @@ def main(argv: list[str] | None = None) -> int:
         stuck = sum(r["result"] == "STUCK" for r in latest.values())
         verdicts = [r["result"] for r in k.rows() if r["stage"] == "verifier"]
         first_try = sum(1 for r in latest.values() if r["result"] == "READY" and r["attempt"] == "1")
+        spend = sum(float(m.group(1)) for r in k.rows() for m in [COST.search(r.get("detail", ""))] if m)
         trunk = k.cfg["trunk"]
         landed = k.git("log", trunk, "--oneline", f"--grep=^Merge.*{k.cfg['branch_prefix']}", check=False).splitlines()
         reverts = k.git("log", trunk, "--oneline", "--grep=^Revert", check=False).splitlines()
         corr = [l.split("\t") for l in (k.corrections.read_text().splitlines()[1:] if k.corrections.exists() else []) if l]
         enc = sum(c[2] == "encoded" for c in corr)
         print(f"tickets ready {ready}, stuck {stuck}, first-try ready {first_try}")
+        if spend:
+            per = f"${spend / ready:.2f} per ready ticket" if ready else "no ready tickets yet"
+            print(f"agent spend ${spend:.2f} across all attempts, {per}")
         print("verifier verdicts: " + ", ".join(f"{v} {verdicts.count(v)}" for v in sorted(set(verdicts))))
         print(f"kitchen merges on {trunk}: {len(landed)}, reverts on {trunk}: {len(reverts)}")
         print(f"corrections encoded as checks: {enc}/{len(corr)}")

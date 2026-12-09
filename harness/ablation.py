@@ -85,6 +85,26 @@ def fill(cmd: list[str], **values) -> list[str]:
     return [part.format(**values) if "{" in part else part for part in cmd]
 
 
+def run_usage(transcript: str) -> dict:
+    usage = {}
+    for line in transcript.splitlines():
+        if not line.startswith("{"):
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            usage = {k: event[k] for k in ("total_cost_usd", "num_turns") if isinstance(event.get(k), (int, float))}
+    return usage
+
+
+def head(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f"\n[{len(text) - limit} later characters cut; judge only what is shown]"
+
+
 def tracked_files(cwd: Path) -> list[str]:
     return sh(["git", "ls-files"], cwd=cwd).stdout.splitlines()
 
@@ -151,7 +171,7 @@ def cmd_run(args) -> int:
                     probe = {"ran": True, "passed": pr.returncode == 0, "tail": (pr.stdout + pr.stderr)[-2000:]}
             rec = {"blind": blind, "task": task["id"], "condition": cname, "rep": rep, "agent_rc": agent_rc,
                    "seconds": round(time.time() - started, 1), "diff_lines": diff.count("\n"), "probe": probe,
-                   "opened": opened_files(transcript, text_files)}
+                   "opened": opened_files(transcript, text_files), **run_usage(transcript)}
             append_jsonl(runs_path, rec)
             print(f"{task['id']} {cname} rep{rep} -> {blind} probe={probe.get('passed')}", file=sys.stderr)
         finally:
@@ -187,7 +207,7 @@ def cmd_grade(args) -> int:
         prompt = (f"You are reviewing a code change made for this request:\n\n{task['prompt']}\n\n"
                   f"Rubric:\n{task['rubric']}\n\nProbe result (hidden behaviour tests): "
                   f"{'passed' if r['probe'].get('passed') else 'failed' if r['probe'].get('ran') else 'not run'}\n\n"
-                  f"Judge only the diff below. End your reply with a line `SCORE: <0-10>`.\n\n```diff\n{diff[:120000]}\n```")
+                  f"Judge only the diff below. End your reply with a line `SCORE: <0-10>`.\n\n```diff\n{head(diff, 120000)}\n```")
         res = sh(fill(cfg["judge_cmd"], prompt=prompt), cwd=out, check=False, timeout=cfg.get("timeout_s", 1800))
         score = parse_score(res.stdout)
         append_jsonl(out / "grades.jsonl", {"blind": r["blind"], "score": score, "judge_tail": res.stdout[-1500:]})
@@ -206,6 +226,7 @@ def summarize(cfg: dict, runs: list[dict], grades: dict[str, float | None]) -> d
             "median_score": statistics.median(scores) if scores else None,
             "probe_pass_rate": (sum(probes) / len(probes)) if probes else None,
             "median_diff_lines": statistics.median([r["diff_lines"] for r in rs]) if rs else None,
+            "cost_usd": round(sum(r.get("total_cost_usd", 0) for r in rs), 4),
             "opened": sorted({f for r in rs for f in r.get("opened", {})}),
         }
     return by_cond
@@ -236,10 +257,10 @@ def cmd_report(args) -> int:
     text_files = [f for f in tracked_files(repo) if any(globmatch(f, p) for p in TEXT_GLOBS)]
     ever_opened = {f for s in summary.values() for f in s["opened"]}
     lines = ["# Ablation scorecard", "", f"Prune rule (pre-registered): {cfg.get('prune_rule', {}).get('description', '')}", "",
-             "| condition | runs | median score | probe pass | median diff lines |", "|---|---:|---:|---:|---:|"]
+             "| condition | runs | median score | probe pass | median diff lines | agent cost |", "|---|---:|---:|---:|---:|---:|"]
     for c, s in summary.items():
         pr = "-" if s["probe_pass_rate"] is None else f"{s['probe_pass_rate']:.0%}"
-        lines.append(f"| {c} ({cfg['conditions'][c].get('note', '')}) | {s['runs']} | {s['median_score']} | {pr} | {s['median_diff_lines']} |")
+        lines.append(f"| {c} ({cfg['conditions'][c].get('note', '')}) | {s['runs']} | {s['median_score']} | {pr} | {s['median_diff_lines']} | ${s['cost_usd']:.2f} |")
     lines += ["", "## Verdicts"] + [f"- {v}" for v in verdicts(cfg, summary)]
     lines += ["", "## Agent text never opened in any run"] + [f"- {f}" for f in text_files if f not in ever_opened]
     print("\n".join(lines))
