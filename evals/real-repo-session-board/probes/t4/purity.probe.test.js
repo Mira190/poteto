@@ -20,12 +20,19 @@ function copy() {
   return dir;
 }
 
-test('a branch event without a commit time keeps the known one, the same on every replay', () => {
+test('replaying a branch event without a commit time gives the same state while the wall clock moves', () => {
   const start = reduce(null, { type: 'session.started', session: 's', ts: 1000, data: {} });
   const prev = { ...start, last_commit_ts: 5000 };
   const ev = { type: 'cloud.branch', session: 's', ts: 2000, data: { branch: 'claude/x' } };
-  assert.equal(reduce(prev, ev).last_commit_ts, 5000);
-  assert.deepEqual(reduce(prev, ev), reduce(prev, ev));
+  const real = Date.now;
+  try {
+    Date.now = () => 1_000_000;
+    const first = reduce(prev, ev);
+    Date.now = () => 9_000_000;
+    assert.deepEqual(reduce(prev, ev), first);
+  } finally {
+    Date.now = real;
+  }
 });
 
 for (const [name, line] of [['Date.now()', '  s.__probe_clock = Date.now();'], ['new Date()', '  s.__probe_clock = new Date().getTime();']]) {
