@@ -311,6 +311,12 @@ class Ablation(unittest.TestCase):
         self.assertNotIn("<cond>", diff)
         self.assertNotRegex(ablation.blind_diff("index abc1234..def5678 100644", ["A"]), r"abc1234")
 
+    def test_blinding_replaces_whole_condition_names_only(self):
+        diff = "+test('replay without data.ts', () => {})\n+// built with no-plugin\n"
+        out = ablation.blind_diff(diff, ["with", "no-plugin", "plugin"])
+        self.assertIn("replay without data.ts", out)
+        self.assertIn("built <cond> <cond>", out)
+
     def test_a_condition_can_run_its_own_agent_command(self):
         d = make_repo({"src/x.py": "x = 1\n"})
         override = [sys.executable, "-c", "open('answer.txt', 'w').write('plugin arm\\n')"]

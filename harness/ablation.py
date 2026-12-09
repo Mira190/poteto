@@ -186,7 +186,7 @@ def blind_diff(diff: str, condition_names: list[str]) -> str:
     diff = re.sub(r"/(tmp|var|private)/\S*wt-\S+?/repo/", "", diff)
     for name in condition_names:
         if len(name) > 2:
-            diff = re.sub(re.escape(name), "<cond>", diff)
+            diff = re.sub(rf"(?<![\w-]){re.escape(name)}(?![\w-])", "<cond>", diff)
     return diff
 
 

@@ -104,9 +104,9 @@ def main(out: Path) -> int:
         "agent_cmd": base + ["--", "{prompt}"],
         "judge_cmd": ["claude", "-p", "--model", "opus", "{prompt}"],
         "conditions": {
-            "with": {"note": "poteto-distilled plugin loaded", "remove": [], "write": {},
+            "poteto-plugin": {"note": "poteto-distilled plugin loaded", "remove": [], "write": {},
                      "agent_cmd": base + ["--plugin-dir", str(PLUGIN), "--", "{prompt}"]},
-            "without": {"note": "same model, no plugin", "remove": [], "write": {}},
+            "no-plugin": {"note": "same model, no plugin", "remove": [], "write": {}},
         },
         "tasks": [{"id": tid, "prompt": prompt, "probe_dir": f"probes/{tid[:2]}", "probe_cmd": probe, "rubric": RUBRIC}
                   for tid, prompt in TASKS.items()],
