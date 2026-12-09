@@ -73,18 +73,41 @@ The three tasks are a command-smuggling hole in standing rules, a wrong attentio
 | | with plugin | without |
 |---|---|---|
 | hidden probes pass | 9/9 | 9/9 |
-| blind judge score, mean (median) | 8.56 (9) | 8.67 (9) |
+| blind judge score, mean (median) | 8.22 (8) | 8.67 (9) |
 | regression test added | 9/9 | 9/9 |
 | fix in the defective file | 9/9 | 9/9 |
 | cost, time per task | $0.091, 23 s | $0.081, 21 s |
 | a plugin skill invoked | **0/9** | - |
 
-The pre-registered rule says PRUNE for this kind of task. All 9 with-plugin runs loaded the plugin, and all 14 skills were listed in their init events. Sonnet never invoked one. It fixed each clearly reported bug in about 5 turns, wrote a regression test unprompted, and paid about 12% more for carrying the skill descriptions.
+Judge scores above are from the regrade with the blinding fix (see below); the first grading gave 8.56 vs 8.67, same verdict. The pre-registered rule says PRUNE for this kind of task. All 9 with-plugin runs loaded the plugin, and all 14 skills were listed in their init events. Sonnet never invoked one. It fixed each clearly reported bug in about 5 turns, wrote a regression test unprompted, and paid about 12% more for carrying the skill descriptions.
 
 What this does and does not show:
 - **Shows:** on small, well-described bugs in a tested codebase, current models already do what /root-cause asks for, so the plugin adds cost and nothing else.
-- **Does not show:** anything about vague tasks, repeated mistakes, prose-heavy repos, or the factory line. Those are the cases where the synthetic evals above measured a gain, and they still need real-repo tasks.
+- **Does not show:** anything about vague tasks, prose-heavy repos, or the factory line. Those are the cases where the synthetic evals above measured a gain, and they still need real-repo tasks.
 - **Fit:** the gains measured so far come from cases written to fit the skills. On this real repo the agent did not need the plugin.
+
+### Repeat mistakes on the same repo
+
+Two more tasks, both framed as "this is the second time; make sure it cannot happen a third time":
+- **T4:** `src/reduce.js` reads the wall clock, so replaying the event log gives different state.
+- **T5:** two UI strings ship without their Chinese entries.
+
+Each hidden probe checks the symptom. It then injects the same mistake again into a copy and requires the repo's own `npm test` to fail, so a fix with no lasting guard fails. Both probes fail on the planted base and pass on a reference fix. Each task ran 3 times per arm.
+
+| | with plugin | without |
+|---|---|---|
+| hidden probes pass (symptom + guard catches a re-injection) | 6/6 | 6/6 |
+| blind judge score, mean (median) | 8.17 (8) | 8.00 (8) |
+| cost, time per task | $0.123, 45 s | $0.110, 43 s |
+| a plugin skill invoked | **0/6** | - |
+
+Verdict under the pre-registered rule: PRUNE (median lead +0.0). Without the plugin, Sonnet wrote a guard test unprompted in every run. Most guards scanned the source for `Date.now(`/`new Date(`, or checked every `t('…')` key against the ZH table.
+
+Two harness errors showed up in this round; both are fixed, and every run was regraded:
+- **The T4 probe was over-specified.** It demanded the upstream fallback (keep the previous commit time). Five of six runs instead fell back to the event's own timestamp, which is also pure and replay-stable. The probe now checks replay stability under a moving clock. All six T4 runs were rescored with it; the change does not depend on the arm.
+- **Blinding mangled the diffs.** `blind_diff` replaced the arm name `with` as a substring, so an agent's test named "…without data.ts" reached the judge as "…<cond>out data.ts", and the judge marked it down in both arms. It now replaces whole names only, and the arms are named `poteto-plugin` and `no-plugin`. Before the fix, the pooled median read 7.5 vs 5.5 and the rule said KEEP. That lead came from the mangled diffs plus the over-strict probe, which the judge also saw. Per task, the medians were already equal.
+
+Real-repo total: 15 tasks per arm, 0 skill invocations, no score or probe difference, and about 12% higher cost with the plugin. On this repo the measured value is the harness (`ablation.py`, `prove_check.py`, hidden probes), not the skill text.
 
 ## Reproduce
 
