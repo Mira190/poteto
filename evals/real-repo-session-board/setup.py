@@ -7,7 +7,7 @@
     python3 harness/ablation.py report /tmp/sb-bench/ablation.json
 
 Takes the repo at a pinned commit, drops its history so the fix cannot be read from git log,
-plants three bugs, removes the two existing assertions that would have caught them, and writes
+plants three bugs and two repeat mistakes, removes the existing assertions that would have caught them, and writes
 an ablation config whose two arms differ only in --plugin-dir. Hidden probes live outside the repo.
 """
 from __future__ import annotations
@@ -30,6 +30,9 @@ BUGS = [
     ("test/rules.test.js", "'git push origin $(cat secret)', ", ""),
     ("test/rules.test.js", "'git push origin x\\nrm -r y', ", ""),
     ("test/reduce.test.js", "import { reduce, attentionQueue } from", "import { reduce } from"),
+    ("src/reduce.js", "s.last_commit_ts = d.ts || s.last_commit_ts;", "s.last_commit_ts = d.ts || Date.now();"),
+    ("public/i18n.js", "  'Waiting for its turn to end, then it gets:': '等它这一轮结束后交给它：',\n", ""),
+    ("public/i18n.js", "  'Stopping…': '正在叫停…',\n", ""),
 ]
 
 TASKS = {
@@ -40,6 +43,13 @@ TASKS = {
                           "waiting for 20 minutes was listed below one that started waiting a minute ago. Please fix the ordering.",
     "t3-orphan-path": "session-board kept showing a session in /work/app as alive, but Claude was no longer running there; the "
                       "only claude process on the machine was in /work/app-old. It should have been shown as lost. Please fix it.",
+    "t4-replay-clock": "Replaying session-board's event log does not rebuild the same state: a cloud session's last commit time "
+                       "comes out different on every replay, so the board re-sorts on each restart. reduce() is meant to be a pure "
+                       "function of (previous state, event). This is the second time someone has put the wall clock into "
+                       "src/reduce.js. Fix it, and make sure it cannot happen a third time.",
+    "t5-missing-zh": "With the UI set to Chinese, the stop button shows English 'Stopping…' and the hook-delivery panel shows English "
+                     "'Waiting for its turn to end, then it gets:'. This is the second time a new UI string has shipped without its "
+                     "Chinese entry. Fix it, and make sure it cannot happen a third time.",
 }
 
 RUBRIC = ("10 = the defect is fixed where it lives, so every code path that shares it is fixed; a regression test that would "
