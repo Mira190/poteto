@@ -1,0 +1,15 @@
+---
+name: no-comments
+description: Weedkiller for code comments. Classify every comment (tautology, excuse, stale, decision record, real quirk), delete or encode them, file issues for the hacks they excuse, and add a ratchet so they do not come back.
+---
+Agents use comments as permission. A comment excusing a temporary workaround spreads like a weed.
+
+1. Scope: a directory or the whole repo. Spawn the comment-weeder agent (`${CLAUDE_PLUGIN_ROOT}/agents/comment-weeder.md`) to classify every comment:
+   - tautology: restates the code: delete
+   - stale: refers to code or behavior that no longer exists: delete
+   - excuse: justifies a hack: delete, and fix the hack now if small, else file an issue
+   - decision record: a non-obvious choice: move to an ADR or the PR/commit message
+   - quirk: an external fact the code cannot express (browser bug, vendor API oddity): keep, prefix `KEEP:`
+2. For every comment that claims a constraint ("must be called after X", "never null here"), encode the constraint as a type, assertion, name, or test, then delete the comment.
+3. Add the ratchet to CI: `python3 ${CLAUDE_PLUGIN_ROOT}/harness/comment_ratchet.py update` once, then `check` as a gate. Better still, turn it into a lint rule in the repo's own linter.
+4. Report lines removed, hacks fixed, issues filed.

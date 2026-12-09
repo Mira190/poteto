@@ -1,0 +1,8 @@
+{
+  "name": "poteto-distilled",
+  "version": "0.1.0",
+  "description": "Skills and a runnable harness distilled from @poteto's posts and talks (Nov-Dec 2026): determinism ladder, prose-to-code with blinded ablation, verified agent PR line (kitchen), gardening, verification, formal models.",
+  "author": { "name": "Mira Wu" },
+  "license": "MIT",
+  "keywords": ["agents", "verification", "skills", "harness", "factory"]
+}

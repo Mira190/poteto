@@ -1,0 +1,4159 @@
+[
+ {
+  "i": "2098165460714057863",
+  "u": "poteto",
+  "t": "2026-09-10T21:43:22.000Z",
+  "l": 1343,
+  "v": 146303,
+  "r": 59,
+  "c": 101,
+  "bk": 659,
+  "q": 10,
+  "x": "it's here! i've been using Projects for a while and have shipped thousands of PRs with them. pstack works incredibly well with it, with your coordinator managing and orchestrating hundreds and even thousands of agents for you\n\nthese all work in the cloud too, so you can parallelize at an incredible scale. with Projects you can create your own personal software factory (or Michelin kitchen as i like to call it) without all the plumbing. just prompt your agent!",
+  "rf": [
+   [
+    "quoted",
+    "2098162488013455784"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-09",
+  "a": 1
+ },
+ {
+  "i": "2102050467505430555",
+  "u": "poteto",
+  "t": "2026-09-21T15:01:00.000Z",
+  "l": 22669,
+  "v": 4767587,
+  "r": 1973,
+  "c": 850,
+  "bk": 38082,
+  "q": 671,
+  "x": "here's how i shipped 2,500 PRs last month to production\n\nthis was originally supposed to be for Cursor Compile in London. i couldn't make it since i was livestreaming for Grok @Bot Galaxy so i'm making it available for free here on X! watch it on 2x speed, i talk slowly",
+  "md": [
+   [
+    "媒体（图片/视频）在 X 上查看",
+    "https://x.com/poteto/status/2102050467505430555/video/1"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-09",
+  "a": 1,
+  "s": "土豆姐分享上个月如何把 2500 个 PR 发到生产：原为 Cursor Compile 伦敦演讲准备，免费放到 X 上。",
+  "se": "poteto explains how she shipped 2,500 PRs to production last month — a talk prepared for Cursor Compile London, released free on X."
+ },
+ {
+  "i": "2106542593656111276",
+  "u": "poteto",
+  "t": "2026-10-04T00:31:06.000Z",
+  "l": 4441,
+  "v": 314678,
+  "r": 212,
+  "c": 189,
+  "bk": 5187,
+  "q": 51,
+  "x": "it's easy to fall into the trap of micromanaging your agents instead of correcting the environment that shapes its behavior. \n\npstack 0.15.9 now ships a new /correct skill: if you keep correcting agents for the same mistakes, it finds the pattern and fixes it with architecture, types, and checks.\n\ni like to imagine that commits rapidly flowing into the codebase are like a bonsai tree rapidly growing in whatever direction it pleases. what you want to do is not to give in to the chaos, but tame it intentionally with the right constraints\n\n0.15.9 also has improvements to:\n• /architect: now includes instructions on designing agent friendly architecture\n• a new /benchmark-checklist skill based on @brendangregg's benchmarking checklist\n\nhere's a prompt you can give to grok bot to start architecting a better codebase with pstack: \n\n/poteto-mode create a new Project agent to refactor and rearchitect my repo so that our architecture is more agent friendly. it should use both the /correct and /architect skill to look through past commits and find the most common pitfalls that agents fall into, whether its with code quality, performance, or bugs. if relevant you can also use the /recall skill to find past conversations for context. it should make a high level plan for me to review. it should also answer its own open questions by prototyping rather than defer to me. come back to me with a plan backed by real data. once i approve the plan, use either the stack or full autopilot playbook (ask me which i want) to execute",
+  "rf": [
+   [
+    "quoted",
+    "2089067865098113024"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2106893179605876927",
+  "u": "poteto",
+  "t": "2026-10-04T23:44:12.000Z",
+  "l": 1872,
+  "v": 193413,
+  "r": 107,
+  "c": 69,
+  "bk": 2008,
+  "q": 12,
+  "x": "if you're wondering how we ship thousands of PRs, check out this talk! and then watch https://t.co/U7e4nfhZ1W for the extended Q&A with the one and only @mattpocockuk https://t.co/n3GzFK0W5t",
+  "rf": [
+   [
+    "quoted",
+    "2102050467505430555"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2106916667599278365",
+  "u": "poteto",
+  "t": "2026-10-05T01:17:32.000Z",
+  "l": 2864,
+  "v": 284266,
+  "r": 184,
+  "c": 132,
+  "bk": 2870,
+  "q": 34,
+  "x": "everything i know about managing agents i learned from the amazing programmers and computer scientists that came before\n\nconstraints in your codebase are freeing for both humans and agents! this has always been true, but if you were a small dev team you likely never had to think that deeply because you could trust your fellow programmers to write code and review well\n\nbut large companies have had to solve this problem since even before agents. because before you had agent slop, you had human slop. lots of engineers wrote bad code out of necessity (eg backend engineer forced to write frontend or reverse). the solution to this was constraints: lint rules, smarter compilers and diagnostics, high quality tests, investments into observability, and so on\n\nthe arrival of agents just means that big company problems are now everyone's problems. the good news is that none of this is really that novel: it's just good engineering\n\nhttps://www.youtube.com/watch?v=GqmsQeSzMdw",
+  "ur": [
+   [
+    "youtube.com/watch?v=GqmsQe…",
+    "https://www.youtube.com/watch?v=GqmsQeSzMdw"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "资本"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2106946639135207817",
+  "u": "poteto",
+  "t": "2026-10-05T03:16:38.000Z",
+  "l": 406,
+  "v": 57940,
+  "r": 11,
+  "c": 49,
+  "bk": 34,
+  "q": 6,
+  "x": "Grok Bot Seoul meetup! 갈 수 있으면 좋겠다 ㅠㅠ https://t.co/RpV34BFpj6",
+  "rf": [
+   [
+    "quoted",
+    "2106942467342049694"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107158163145576902",
+  "u": "poteto",
+  "t": "2026-10-05T17:17:09.000Z",
+  "l": 2622,
+  "v": 127370,
+  "r": 132,
+  "c": 116,
+  "bk": 1615,
+  "q": 26,
+  "x": "new pstack skill: /poteto-help in v0.15.13!\n\ni should've made this one sooner, but if you're ever wondering how pstack can help you, you can now ask /poteto-help! i fed it all the guides i've written, so anytime you're not sure if a pstack skill or poteto-mode would help - just ask! \n\nhttps://x.ai/bot/plugin/9717366",
+  "ur": [
+   [
+    "x.ai/bot/plugin/971…",
+    "https://x.ai/bot/plugin/9717366"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107173759962771569",
+  "u": "poteto",
+  "t": "2026-10-05T18:19:08.000Z",
+  "l": 921,
+  "v": 49275,
+  "r": 19,
+  "c": 92,
+  "bk": 15,
+  "q": 2,
+  "x": "grok bot will keep getting better! https://t.co/p4nJpK6h7s",
+  "rf": [
+   [
+    "quoted",
+    "2107097298488713405"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107186688472813638",
+  "u": "poteto",
+  "t": "2026-10-05T19:10:30.000Z",
+  "l": 702,
+  "v": 58645,
+  "r": 18,
+  "c": 87,
+  "bk": 136,
+  "q": 6,
+  "x": "voice mode in grok bot is incredibly smooth and actually does real work for you! watch with sound on https://t.co/KxykSv711a",
+  "rf": [
+   [
+    "quoted",
+    "2107184174276780189"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107236325271404601",
+  "u": "poteto",
+  "t": "2026-10-05T22:27:45.000Z",
+  "l": 2517,
+  "v": 514698,
+  "r": 225,
+  "c": 313,
+  "bk": 818,
+  "q": 26,
+  "x": "btw in case you missed this, you can get rewarded for creating high quality Grok Bot templates! if you've made or use any good ones, share them in this thread https://t.co/fUyf3l8EZh",
+  "rf": [
+   [
+    "quoted",
+    "2103612173687861404"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107286347883180315",
+  "u": "poteto",
+  "t": "2026-10-06T01:46:31.000Z",
+  "l": 2843,
+  "v": 374465,
+  "r": 33,
+  "c": 108,
+  "bk": 133,
+  "q": 34,
+  "x": "hey @bot help me think of some bangers to post about the temu knockoff of you",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107305851862270161",
+  "u": "poteto",
+  "t": "2026-10-06T03:04:01.000Z",
+  "l": 370,
+  "v": 43718,
+  "r": 9,
+  "c": 48,
+  "bk": 12,
+  "q": 3,
+  "x": "try Grok Bot! https://t.co/yk1LC8UKdv",
+  "rf": [
+   [
+    "quoted",
+    "2107266084063654141"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107312605429940583",
+  "u": "poteto",
+  "t": "2026-10-06T03:30:51.000Z",
+  "l": 1719,
+  "v": 99635,
+  "r": 107,
+  "c": 94,
+  "bk": 545,
+  "q": 13,
+  "x": "Sign up for Grok Bot 101 tomorrow! Lots of great live workshops showing you how to use bot to get real work done\n\nhttps://t.co/7yaw4NWYmY",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107319565969707185",
+  "u": "poteto",
+  "t": "2026-10-06T03:58:31.000Z",
+  "l": 977,
+  "v": 115613,
+  "r": 19,
+  "c": 27,
+  "bk": 218,
+  "q": 2,
+  "x": ".@parkersmith is a 🐐ed engineer, give him a follow and don't miss this workshop! https://t.co/UkM3xogfER",
+  "rf": [
+   [
+    "quoted",
+    "2107314783041007678"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107337615116763441",
+  "u": "poteto",
+  "t": "2026-10-06T05:10:14.000Z",
+  "l": 687,
+  "v": 73456,
+  "r": 14,
+  "c": 31,
+  "bk": 82,
+  "q": 6,
+  "x": "🥔🥔🥔 https://t.co/jg6RZ5bjJl",
+  "rf": [
+   [
+    "quoted",
+    "2107314590535361007"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107510472601985336",
+  "u": "poteto",
+  "t": "2026-10-06T16:37:06.000Z",
+  "l": 1537,
+  "v": 99956,
+  "r": 73,
+  "c": 118,
+  "bk": 1435,
+  "q": 16,
+  "x": "my favorite use case for Grok Bot is for the first and the last mile of getting work done.\n\nthe first mile is figuring out what work you should even be doing at all. that involves connecting Bot to the different apps and services you use, so that it can grab whatever context it needs - whether it's your calendar, your CRM, slack, email, or the many other connectors available. then, the first mile begins when you combine these connections, allowing you to provide context to your bot (\"look at this slack channel for new features we've built and then look through our CRM to see which  customers we should nudge\") instead of micromanage it.\n\nyou can automate further by setting up routines - they let your bot do something on a schedule (\"check my email every morning\") or as a reaction to something (\"do this whenever this slack channel has a new message\"). so a new lead can kick off a whole workflow that you setup for your bot, allowing you to delegate the work you would otherwise have to do to your bot!\n\nthe last mile involves actually following through and closing the loop. one example of this is building a new feature, or fixing a bug that your customers have reported. this is where Bot can hand off tasks to Cursor - our engineering focused agents that can write code in the cloud, on their own computers.\n\nwhen you've gotten the hang of this, the next thing you can try is building a loop. here's a simple example that i use daily:\n\n1. watch this slack channel for feedback about our app\n2. create a ticket for this in Linear\n3. create a Cursor cloud agent to triage and reproduce the issue on its own computer, using pstack\n4. if the issue clearly reproduces, put up a fix and fuzz the pull request with a small swarm of agents\n5. if the fuzz has no issues, ping me on Slack, and rebase and auto-merge the PR after 1 hour unless i request changes\n\nyou can also install my bot Dr Eggbot and ask it to teach you how to setup a loop like this for yourself!\n\nhttps://x.ai/bot/marketplace/bots/dr-eggbot-v2",
+  "ur": [
+   [
+    "x.ai/bot/marketplac…",
+    "https://x.ai/bot/marketplace/bots/dr-eggbot-v2"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107527180263829827",
+  "u": "poteto",
+  "t": "2026-10-06T17:43:30.000Z",
+  "l": 2895,
+  "v": 333245,
+  "r": 104,
+  "c": 186,
+  "bk": 2040,
+  "q": 50,
+  "x": "i just automated our release and QA process!\nusing Grok Bot i made two Team Bots: sandcastle, my release manager, and poteto, my engineer bot. i added them to Slack and made a new channel for managing releases.\n\nfirst i tell sandcastle that i want to do a cut. it'll DM all the contributors with links to their PRs so they know what goes in the next release and can DM the bot back if they have any blockers or objections.\n\nsandcastle then kicks off the build, watches it automatically, and starts up an automated fuzz swarm. usually this is 10+ agents running on Grok 4.7 xhigh to run the build, click around and use it like a real user (using our verification skills and feature map), some are directed while a few are \"chaos monkey\" clicking things randomly to see what breaks. \n\nwhenever it finds an issue, i tell it to @ mention my engineer bot poteto, to spin up a Cursor Project to own triaging and fixing all the high pri issues. depending on the severity i may ask it to cherry pick the fix into our release branch and cut a patch release, or if it's a pre-existing issue i still fix it but include in the next release instead\n\nthat's one more tedious task that Grok Bot now handles for our team",
+  "th": [
+   {
+    "i": "2107529149355319657",
+    "u": "poteto",
+    "t": "2026-10-06T17:51:19.000Z",
+    "l": 217,
+    "x": "this was all possible because we have a high quality verification skill (https://t.co/LTkFSzFc4n)! create one of your own using pstack\n\nhttps://t.co/lOpojdZtT2"
+   }
+  ],
+  "g": [
+   "模型发布",
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107596645122875439",
+  "u": "poteto",
+  "t": "2026-10-06T22:19:32.000Z",
+  "l": 1580,
+  "v": 369124,
+  "r": 106,
+  "c": 158,
+  "bk": 171,
+  "q": 11,
+  "x": "I talk a lot about Grok Bot on Slack, but did you know you can also add @MicrosoftTeams?\n\nhttps://t.co/FLvXJomCdL",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107634927617638858",
+  "u": "poteto",
+  "t": "2026-10-07T00:51:39.000Z",
+  "l": 690,
+  "v": 73850,
+  "r": 25,
+  "c": 151,
+  "bk": 54,
+  "q": 10,
+  "x": "tag Grok @Bot on X! https://t.co/hkg6ARrvXT",
+  "rf": [
+   [
+    "quoted",
+    "2107616555685360072"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107728968501903652",
+  "u": "poteto",
+  "t": "2026-10-07T07:05:20.000Z",
+  "l": 4596,
+  "v": 477486,
+  "r": 110,
+  "c": 415,
+  "bk": 249,
+  "q": 50,
+  "x": "Grok Bot is getting an upgrade! https://t.co/xLe953LrQt",
+  "rf": [
+   [
+    "quoted",
+    "2107724314451878104"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107830403549831186",
+  "u": "poteto",
+  "t": "2026-10-07T13:48:24.000Z",
+  "l": 1695,
+  "v": 167755,
+  "r": 95,
+  "c": 179,
+  "bk": 817,
+  "q": 36,
+  "x": "if you’re trying out Grok @Bot for the first time today, I suggest first connecting apps that you use regularly so that your bot has enough context about the work you do, and  the tools it needs to do the job. for example, your calendar, slack, issue tracker, CRM, Google Drive etc\n\nyou don’t need to rush into making multiple bots! your primary bot is very capable even on its own. i’d even recommend doing everything with one bot first before you make new ones. the reason you might want to add new bots is for specialization and organization, but that can come later \n\nin a one bot setup, your bot does all the work that your normally do. when you have multiple bots, it’s more like having a team, and you can design that team in a way that matches how you like to best work. for example, if you work in GTM, you might want one bot to organize all work for a single customer. or you may want to have specialists that handle one small part of the overall workflow, like an Outreach bot\n\nwhen you feel like it makes sense to add new bots to your team, check out our bot marketplace: https://x.ai/bot/marketplace \n\nor if you want to design your own, try my bot designer Dr Eggbot who can make you high quality bots: https://x.ai/bot/_jOdbfkB16zxu7MRcmReE",
+  "ur": [
+   [
+    "x.ai/bot/marketplace",
+    "https://x.ai/bot/marketplace"
+   ],
+   [
+    "x.ai/bot/_jOdbfkB16…",
+    "https://x.ai/bot/_jOdbfkB16zxu7MRcmReE"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107913381751730352",
+  "u": "poteto",
+  "t": "2026-10-07T19:18:08.000Z",
+  "l": 1752,
+  "v": 105804,
+  "r": 46,
+  "c": 171,
+  "bk": 949,
+  "q": 25,
+  "x": "something I have been thinking about is a way to approximate how well you’ve setup your codebase for agents. think of it as a thought experiment and rough heuristic, not a real number that can be compared\n\nit’s not a fully formed idea yet, but i think there’s something to the idea of “time to (fully automated, hands off) rewrite” or ttr\n\nas a thought experiment, lets say you decided to rewrite your code in a different language/framework/architecture. how long would it take a single engineer to do it?\n \nthe number itself isn’t that important, but it leads you to more questions that can help you directionally figure out how to make your codebase more legible and productive for agents. \n\nfor example, maybe you think your ttr is high because you wouldn’t trust the final result - because your agents don’t have a way to verify their work and convince you that their output is identical in user visible behavior to the original. well, that inability is likely also a problem today and slows you and your agents down \n\nthere’s also a more subtle question of the quality of the rewrite that would be produced. is perf better, the same, or regressed? is the code easy to delete and extend? and how much do you trust the rewritten version to be able to maintain its quality over time as PRs start flowing into it?\n\nwhat do you think?",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2107963437154435182",
+  "u": "poteto",
+  "t": "2026-10-07T22:37:02.000Z",
+  "l": 1646,
+  "v": 106599,
+  "r": 55,
+  "c": 164,
+  "bk": 402,
+  "q": 23,
+  "x": "ask your Grok @Bot to monitor X for user feedback on your products! send feature requests to your issue tracker, bug reports to a cursor cloud agent or project to triage and fix\n\nthe loop is complete https://t.co/Xk4Xq4Ul2s",
+  "rf": [
+   [
+    "quoted",
+    "2107949161878606089"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108071056259125309",
+  "u": "poteto",
+  "t": "2026-10-08T05:44:40.000Z",
+  "l": 3363,
+  "v": 487258,
+  "r": 42,
+  "c": 307,
+  "bk": 211,
+  "q": 54,
+  "x": "hey @bot can I get tibo@mail.grokbot.com for my bot?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108161535990517941",
+  "u": "poteto",
+  "t": "2026-10-08T11:44:12.000Z",
+  "l": 612,
+  "v": 63805,
+  "r": 15,
+  "c": 49,
+  "bk": 50,
+  "q": 1,
+  "x": "this is happening today in a few hours! join in and check out some our new features https://t.co/UkM3xogfER",
+  "rf": [
+   [
+    "quoted",
+    "2107314783041007678"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108232222163812795",
+  "u": "poteto",
+  "t": "2026-10-08T16:25:05.000Z",
+  "l": 1833,
+  "v": 136094,
+  "r": 50,
+  "c": 293,
+  "bk": 756,
+  "q": 32,
+  "x": "hi @bot look out for interesting things people are doing with Grok Bot on X and slack me a daily digest at 9am. if there’s anything relevant, pick the coolest ideas and suggest how I can use it to improve my workflow https://t.co/Xk4Xq4Ul2s",
+  "rf": [
+   [
+    "quoted",
+    "2107949161878606089"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108234315096330255",
+  "u": "poteto",
+  "t": "2026-10-08T16:33:24.000Z",
+  "l": 686,
+  "v": 47595,
+  "r": 22,
+  "c": 36,
+  "bk": 75,
+  "q": 6,
+  "x": "Run your business with Shopify and Grok Bot! https://t.co/HwFPdltFWj",
+  "rf": [
+   [
+    "quoted",
+    "2108226178146263268"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108261735199371451",
+  "u": "poteto",
+  "t": "2026-10-08T18:22:21.000Z",
+  "l": 1527,
+  "v": 76688,
+  "r": 49,
+  "c": 145,
+  "bk": 196,
+  "q": 10,
+  "x": "if you use Grok Bot on Omarchy, or are building plugins for it, please let me know if you have any feedback or feature requests! Would be cool to see what interesting integrations we could support\n\nhttps://t.co/DiXs9QmIr1 https://t.co/El5bhqLnNJ",
+  "rf": [
+   [
+    "quoted",
+    "2108127662120014285"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108290818746528017",
+  "u": "poteto",
+  "t": "2026-10-08T20:17:55.000Z",
+  "l": 4046,
+  "v": 387837,
+  "r": 247,
+  "c": 223,
+  "bk": 2755,
+  "q": 88,
+  "x": "volume does matter\nlook, i get it. if you were an engineer before agents came along, you're rightfully skeptical about lines of code and number of PRs being used as a metric for any kind of productivity. and i agree! or at least, i used to. for ease of explanation i will talk about this from the perspective as being an engineer on a large team of at least 50. \n\nvolume didn't matter before because we focused on impact. you could have high impact even with a few PRs: for example you could make a one line config change and save the company millions of dollars.  \n\nbut before agents, the times where i saw volume come into the conversation were for the outliers. on the negative end you might have someone who is struggling to perform, on the other end you might have someone who was a \"coding machine\" archetype. a coding machine was someone who could just lock themselves in a room and emerge with a stack of PRs that solve a huge number of problems. so volume did matter, but only at the tail ends of the distribution, and combined with impact.\n\nif you've ever worked at a large tech company before, you'll get what i mean. the thing about agents is that big tech co problems are now small-medium co problems as well. \n\nhow do agents change this calculus? well, everyone now has the ability to become a coding machine. you have incredibly capable frontier models that can write code better than any of us, at a rate much faster than we can. in this world, if you're still producing the same number of PRs as before, why wouldn't you pause to wonder why you're not being more productive? alien intelligence is here, and yet you can't outship a human coding machine?\n\nthis brings me back to why i keep talking about trust (https://x.com/poteto/status/2102050467505430555). if you haven't put in the work to trust your agent's output, it is very difficult to scale up your productivity. \n\nand yes, this approach does require more tokens, but i think about this in terms of cost per intelligence. before agents, this cost was very high - you needed to hire many software engineers with high 6 figure salaries to do the work. tokens are still expensive today, but are likely to get cheaper over time () factoring in the cost of intelligence. what looks exorbitant today will likely be affordable in 6 moths to a year. a single engineer with agents can do the work of tens if not hundreds of engineers, at a fraction of the cost.\n\nthe reality that i don't think has hit yet is that job of the software engineer has truly changed. our job is not merely to produce software any longer (well tbh it was never only about the code, but bear with me for the sake of the explanation), but the machine that writes the software. this idea of a software factory, or a Michelin kitchen as i like to call it, is still a topic of research. and it's the type of stuff i like to share, not to flex, but to show you what's possible when you put a lot of rigor into using agents at scale",
+  "ur": [
+   [
+    "x.com/poteto/status/…",
+    "https://x.com/poteto/status/2102050467505430555"
+   ],
+   [
+    "引用/相关帖子",
+    "https://x.com/theo/status/2107924138094703084"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2108270779200852148"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108299315764777171",
+  "u": "poteto",
+  "t": "2026-10-08T20:51:41.000Z",
+  "l": 15257,
+  "v": 407116,
+  "r": 1750,
+  "c": 450,
+  "bk": 1561,
+  "q": 142,
+  "x": "you should be more ambitious \nway more ambitious",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108443581384135109",
+  "u": "poteto",
+  "t": "2026-10-09T06:24:57.000Z",
+  "l": 1073,
+  "v": 63762,
+  "r": 17,
+  "c": 44,
+  "bk": 61,
+  "q": 1,
+  "x": "just do the thing anon https://t.co/DxNGGoN22H",
+  "rf": [
+   [
+    "quoted",
+    "2044572688807850322"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108452552404840649",
+  "u": "poteto",
+  "t": "2026-10-09T07:00:36.000Z",
+  "l": 2066,
+  "v": 279967,
+  "r": 24,
+  "c": 227,
+  "bk": 147,
+  "q": 8,
+  "x": "ok @bot im going to bed, watch this thread and rank the best poteto memes in the replies. slack me the list at 8am",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108586021936120242",
+  "u": "poteto",
+  "t": "2026-10-09T15:50:57.000Z",
+  "l": 936,
+  "v": 92116,
+  "r": 18,
+  "c": 166,
+  "bk": 187,
+  "q": 8,
+  "x": "try coding with Grok Bot! https://t.co/alVFwviuLG",
+  "rf": [
+   [
+    "quoted",
+    "2108482291412725817"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108613514575446368",
+  "u": "poteto",
+  "t": "2026-10-09T17:40:12.000Z",
+  "l": 715,
+  "v": 82052,
+  "r": 25,
+  "c": 207,
+  "bk": 107,
+  "q": 12,
+  "x": "ask your bot, or tag @bot on X to set this up for you! https://t.co/XEny9DIffG",
+  "rf": [
+   [
+    "quoted",
+    "2108609764766908772"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108677329669267721",
+  "u": "poteto",
+  "t": "2026-10-09T21:53:47.000Z",
+  "l": 0,
+  "v": 2298,
+  "r": 51,
+  "c": 0,
+  "bk": 0,
+  "q": 0,
+  "x": "RT @dotta: looking at pstack by @poteto and it's a goldmine of prompt engineering \n\neven her example prompt is the best template i've seen…",
+  "rf": [
+   [
+    "retweeted",
+    "2108665034226225425"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-08",
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108689504811012135",
+  "u": "poteto",
+  "t": "2026-10-09T22:42:10.000Z",
+  "l": 6446,
+  "v": 431386,
+  "r": 412,
+  "c": 289,
+  "bk": 3435,
+  "q": 113,
+  "x": "i feel like swe interviews could probably collapse into just 2 technical rounds:\n\n• system design (how well can you articulate your ideas, do you actually know how to engineer something)\n• onsite project to build a real thing with agents (can you translate your intent into high quality outcomes)\n\neverything else we used to ask is no longer necessary",
+  "rf": [
+   [
+    "quoted",
+    "2108484955437416543"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108697834581340358",
+  "u": "poteto",
+  "t": "2026-10-09T23:15:16.000Z",
+  "l": 3804,
+  "v": 276663,
+  "r": 211,
+  "c": 302,
+  "bk": 1345,
+  "q": 85,
+  "x": "on a related note, there's been some chatter recently about software engineering skills (eg the ruby/rust/elixir drama). i'm a bit torn because while i do feel like they're software engineering principles and patterns are still important, at the same time i wonder if there will come a point in time when they just won't matter anymore. not that they're no longer useful, but that your own intuition can fill in the gaps as you use agents in an intuitive sense rather than knowing explicitly what they're doing\n\nif that doesn't make sense, the analogy i have is the first iphone. 20 years ago you had to be a professional with expensive equipment, now just with a phone and some creativity you can film content that's compelling to a new audience. i don't know if there's a term for this but i want to call it \"skill compression\". where what used to be gatekept and prohibitive to experts becomes accessible to a new audience of creators with a whole new meta. the details have sort of faded away and now the craft is not in knowing the equipment and how to use it, but how you use it creatively\n\nwe're going to see a whole new generation of builders who've never seen or written a line of code build incredible things",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108785822950653973",
+  "u": "poteto",
+  "t": "2026-10-10T05:04:54.000Z",
+  "l": 542,
+  "v": 83400,
+  "r": 10,
+  "c": 34,
+  "bk": 25,
+  "q": 138,
+  "x": "fish dead\ngill issue https://t.co/dNdKY1e4tD",
+  "rf": [
+   [
+    "quoted",
+    "2108691528512123237"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108808972954423578",
+  "u": "poteto",
+  "t": "2026-10-10T06:36:53.000Z",
+  "l": 2188,
+  "v": 2194717,
+  "r": 98,
+  "c": 1426,
+  "bk": 2764,
+  "q": 219,
+  "x": "what did you get done this week with @bot?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108820703793545553",
+  "u": "poteto",
+  "t": "2026-10-10T07:23:30.000Z",
+  "l": 3546,
+  "v": 234047,
+  "r": 40,
+  "c": 201,
+  "bk": 138,
+  "q": 24,
+  "x": "he's a 10 but he says opus like gpus",
+  "g": [
+   "算力"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108955829550616592",
+  "u": "poteto",
+  "t": "2026-10-10T16:20:26.000Z",
+  "l": 1096,
+  "v": 768161,
+  "r": 28,
+  "c": 395,
+  "bk": 643,
+  "q": 15,
+  "x": "hey @bot read this whole quoted thread and suggest ideas for how you can help me with my work and my life https://t.co/tCtiqVh6dM",
+  "rf": [
+   [
+    "quoted",
+    "2108808972954423578"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2108993937101000795",
+  "u": "poteto",
+  "t": "2026-10-10T18:51:52.000Z",
+  "l": 1109,
+  "v": 65421,
+  "r": 53,
+  "c": 44,
+  "bk": 234,
+  "q": 8,
+  "x": "san francisco ikigai https://t.co/ZsglkzoVIc",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109013640519274836",
+  "u": "poteto",
+  "t": "2026-10-10T20:10:10.000Z",
+  "l": 827,
+  "v": 67673,
+  "r": 22,
+  "c": 50,
+  "bk": 63,
+  "q": 5,
+  "x": "wow @NICKIMINAJ uses grok bot! https://t.co/F2XvcS89pY",
+  "rf": [
+   [
+    "quoted",
+    "2108978141968638224"
+   ]
+  ],
+  "g": [
+   "开源/中国"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109024196760305861",
+  "u": "poteto",
+  "t": "2026-10-10T20:52:06.000Z",
+  "l": 4318,
+  "v": 231567,
+  "r": 104,
+  "c": 364,
+  "bk": 2084,
+  "q": 56,
+  "x": "i have so many cursor Projects running in parallel (16 right now) that my most used prompt has become\n\n\"/bro catch me up on everything since my last message, and if there are any action items for me give me enough context (exec summary) to make a call\"",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109110547824378140",
+  "u": "poteto",
+  "t": "2026-10-11T02:35:14.000Z",
+  "l": 5606,
+  "v": 815001,
+  "r": 412,
+  "c": 330,
+  "bk": 2311,
+  "q": 146,
+  "x": "codebases have always contained slop. we have always been okay with this because code rarely needs to be perfect, outside of mission critical \"hard\" (eg embedded) software. \n\nswe is a unique form of engineering because you're often building something that constantly evolves and is almost organic - user tastes change, your mental models evolve, and features come and go.\n\nadmittedly, i and many others who've been coding for a long time were initially (like back in 2024) skeptical that agents would write production code. \"but what about all the slop that would enter our beautiful codebase?\". \n\nwell, even before, we had human slop, and there was a lot of it! if we're being truthful, most people call \"code i didn't write\" slop. the reality is that 99% of people (i include myself in that number) don't even know what Good Code looks like, let alone be capable of writing it. i would propose that Good Code is:\n\n• correct\n• bug free\n• fast and cost efficient to run\n\nit has always been exceedingly difficult and expensive to write truly Good Code, because for the longest time (maybe @bendlang will change that), code was not something you could cheaply and formally guarantee to have all 3 of these properties. this is why writing hard software is much more difficult and expensive, because depending on the use case, you may only get one chance and so you have to be right from the start.\n\nbut the vast majority of software we use does not need to be Good Code to provide value to users. in fact, it is very likely that most software we use is not formally verifiable! we accepted some bugs in exchange for velocity and progress, so we rely on tests and o11y instead and have adopted a more incremental approach. this is a good thing! \n\nagents help us move faster, and if you're open to the idea, are capable of helping us write better code. it won't be Good Code (that is still expensive), but it is likely to be much better on average at scale. \n\nthe new craft of swe is to figure out how to do this. it's your job now! if your productivity with and without agents is not significantly different, you're doing something wrong. but it's not too late to embrace it and use it as an opportunity to learn a whole new skill tree",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109116030761230571",
+  "u": "poteto",
+  "t": "2026-10-11T02:57:01.000Z",
+  "l": 2516,
+  "v": 137798,
+  "r": 88,
+  "c": 155,
+  "bk": 900,
+  "q": 13,
+  "x": "pstack is now 10% smaller with no loss in behavior! updates are automatic in grok bot and cursor\n\nhttps://t.co/lOpojdZtT2",
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109326308950032501",
+  "u": "poteto",
+  "t": "2026-10-11T16:52:36.000Z",
+  "l": 3051,
+  "v": 407337,
+  "r": 101,
+  "c": 637,
+  "bk": 4124,
+  "q": 33,
+  "x": "not sure what to use grok bot for? send it a link to this post below (almost a thousand ideas in here!), or tag:\n\n@bot read this full thread and suggest ideas for my work and personal life you can help me with https://t.co/tCtiqVh6dM",
+  "rf": [
+   [
+    "quoted",
+    "2108808972954423578"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109333675271934296",
+  "u": "poteto",
+  "t": "2026-10-11T17:21:52.000Z",
+  "l": 3411,
+  "v": 147984,
+  "r": 68,
+  "c": 177,
+  "bk": 294,
+  "q": 22,
+  "x": "me getting ready to read my replies https://t.co/OJGKAvbTL0",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109356992032817621",
+  "u": "poteto",
+  "t": "2026-10-11T18:54:31.000Z",
+  "l": 4364,
+  "v": 313812,
+  "r": 224,
+  "c": 423,
+  "bk": 1585,
+  "q": 150,
+  "x": "it's very interesting how many replies i've gotten about maintainability and clean code being still important. i would argue that that is no longer true and we all need to update our priors on what Good Code really means in 2026.\n\nclean code has always come at a cost - performance. indirection and making code readable/understandable for a human is not free, it often comes at the cost of worse performance. we have historically been okay with this because of Moore's Law and the fact that most code is not on the hot path. \n\nthese principles also came from a time where humans maintained code. it made sense to optimize for humans then, but it makes less sense now when agents are already writing all the code. we will in fact probably discover and come up with new principles: principles of agent friendly architecture (i plan to write more thoughts about this soon)",
+  "rf": [
+   [
+    "quoted",
+    "2109110547824378140"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109436202554372476",
+  "u": "poteto",
+  "t": "2026-10-12T00:09:16.000Z",
+  "l": 2915,
+  "v": 183601,
+  "r": 128,
+  "c": 175,
+  "bk": 3294,
+  "q": 38,
+  "x": "okay now that we're past that tired discussion, let's talk about how we get agents to write more correct code (note: this won't mean the code will be Good, but it should at least work)\n\nthis is the entrypoint into your most basic agentic loop: verification. it means giving your agent the ability to verify its own work, most commonly by actually running and interacting with it like a real user would. whether your interface is a cli/api/ui/whatever, you want to start here so that your agents can close the loop. if you want you can even have your agents model the problem in TLA+ and attempt to verify if you have things like state machine bugs.\n\nthe point is to give yourself confidence in the agents' work by them producing some kind of artifact that proves that 1) that the work is correct, 2) that it matches what you intended, and 3) is easier to review than reading the whole PR. most commonly this would be a video and/or screenshots for UI work.\n\neverything else like skill packs are really bonus and optional, all you need is a way for your agents to verify their own work to start using them more autonomously. some caveats are that not all domains can be verified easily yet, and that verification is just approximation and can still be wrong. it's no different than trusting that a human actually ran the code they wrote and trusting it\n\nso start here!",
+  "rf": [
+   [
+    "quoted",
+    "2082874054483255805"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109437986870100379",
+  "u": "poteto",
+  "t": "2026-10-12T00:16:22.000Z",
+  "l": 1878,
+  "v": 147858,
+  "r": 46,
+  "c": 207,
+  "bk": 100,
+  "q": 26,
+  "x": "this is fixed and released in 0.70.2! rolling out now https://t.co/E4WsZnvHid",
+  "rf": [
+   [
+    "quoted",
+    "2108721582965227896"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109699980248408574",
+  "u": "poteto",
+  "t": "2026-10-12T17:37:26.000Z",
+  "l": 4620,
+  "v": 338360,
+  "r": 338,
+  "c": 229,
+  "bk": 2640,
+  "q": 104,
+  "x": "something that keeps bothering me is how some people see slop as something that is happening to them, like they're some kind of helpless bystander powerless to do anything about it\n\nexcuse me but you are a software engineer, you literally learned how to make sand think and make computers do your bidding?! and now you can't do anything about it? please\n\nthe 2 things you should know to cut through all the noise:\n\n1. you need to give your agent a way to verify its own work (i just posted about this so won't rehash)\n2. your codebase is memory\n\nthe 2nd is not new either, we have always had lint rules, compilers with good diagnostics and strong type systems, LSPs, etc to help us write better code. there is no difference when agents write the code instead, you just need more of them, and stronger ones.\n\nforget rules and skills. you can add those later.\n\nyes, your codebase is a form of memory to agents! agents love extending what already exists. so every nit and every annoyance you've ever seen, every mistake and bad pattern you observe from agents, needs to turn into a constraint, or the agents will just keep repeating those same mistakes like a virus in your code. then you keep observing and repeating this process until your codebase is locked down enough that even agents with little context can one shot a high quality PR.\n\nan even better direction is to refactor/rewrite your code such that agent anti-patterns become categorically impossible. use type systems to your advantage, use libraries/frameworks that reduce the architectural search space, or heck, create your own framework like we did for grok bot and design high quality primitives and well thought out APIs",
+  "rf": [
+   [
+    "quoted",
+    "2109640383462511044"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109784281916878885",
+  "u": "poteto",
+  "t": "2026-10-12T23:12:25.000Z",
+  "l": 4812,
+  "v": 246551,
+  "r": 150,
+  "c": 468,
+  "bk": 618,
+  "q": 53,
+  "x": "it's finally here! one unified sub with incredible value across Grok, Grok Bot, Cursor, and X Premium https://t.co/B76red5Ysr",
+  "rf": [
+   [
+    "quoted",
+    "2109783335296008414"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109885001584292091",
+  "u": "poteto",
+  "t": "2026-10-13T05:52:38.000Z",
+  "l": 8447,
+  "v": 435133,
+  "r": 564,
+  "c": 500,
+  "bk": 2167,
+  "q": 211,
+  "x": "i love writing. i never let agents write for me. whether it's docs, or tweets, or shitposts, or even prompts (okay maybe that one's harder as agents manage other agents) \n\nthere's a simple reason for that: i still strongly believe that writing is thinking. it's a skill i hope to never give up. it's also important to me that whatever i say is always authentic, mistakes and all. my favorite posts are the ones that i just full send without any editing\n\ni suspect it also helps with prompting. being able to clearly express what i want, and knowing the vocabulary i need to be able to direct my agents does seem to make for more effective usage of agents. in the same way that engineers have an advantage when we prompt agents to write code, because we are intimately familiar with the words that make up the discipline\n\nknowing the right word incantations to get an agent to produce a desired goal almost feels like spellcasting. as models get more capable, and that input box looks more and more like a magic box that can output anything, words become the interface between you and the genie\n\nthere may come a time when we give up the keyboard in exchange for brain-computer interfaces. but until then, i'm writing every word.",
+  "th": [
+   {
+    "i": "2109891339781574941",
+    "u": "poteto",
+    "t": "2026-10-13T06:17:49.000Z",
+    "l": 19,
+    "x": "@nateberkopec hmm mostly because it’s quicker as part of an eval loop, and agents are probably better at writing instructions for other agents"
+   }
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2109900862978138370",
+  "u": "poteto",
+  "t": "2026-10-13T06:55:40.000Z",
+  "l": 7344,
+  "v": 310184,
+  "r": 205,
+  "c": 377,
+  "bk": 496,
+  "q": 93,
+  "x": "me vs the reset guy https://t.co/Slpi68fsZA",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110029484758028732",
+  "u": "poteto",
+  "t": "2026-10-13T15:26:46.000Z",
+  "l": 2786,
+  "v": 408307,
+  "r": 209,
+  "c": 235,
+  "bk": 1234,
+  "q": 36,
+  "x": "Don't build alone, apply to join our Grok Bot X Communities https://x.ai/bot/community! We have curated group chats for:\n\n• GTM\n• Product\n• Marketing\n• Engineering\n• Recruiting\n• Design \n\nwhere you can share what you're working on and learn from others using Grok Bot",
+  "ur": [
+   [
+    "x.ai/bot/community",
+    "https://x.ai/bot/community"
+   ]
+  ],
+  "md": [
+   [
+    "媒体（图片/视频）在 X 上查看",
+    "https://x.com/poteto/status/2110029484758028732/photo/1"
+   ],
+   [
+    "图片",
+    "https://pbs.twimg.com/media/HUhTXXLagAA0v7N.png"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110047236369547621",
+  "u": "poteto",
+  "t": "2026-10-13T16:37:18.000Z",
+  "l": 2349,
+  "v": 131881,
+  "r": 75,
+  "c": 108,
+  "bk": 1648,
+  "q": 10,
+  "x": "this is now a new skill /in-your-own-words in pstack 0.15.23! \n\nextremely useful to ensure that you and your agent are aligned on the goal and that it understands your intent clearly",
+  "rf": [
+   [
+    "quoted",
+    "2104744961904394699"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110149626133438732",
+  "u": "poteto",
+  "t": "2026-10-13T23:24:10.000Z",
+  "l": 5097,
+  "v": 510542,
+  "r": 207,
+  "c": 309,
+  "bk": 5388,
+  "q": 151,
+  "x": "ban and delete most if not all code comments!\n\nagents love copying what already exists. a seemingly harmless comment explaining some temporary workaround is one of the worst viruses you can have in your codebase. like a weed it'll spread quickly as a tool for agents to quickly get their job done. before you know it, your codebase is overrun with hacks and stale comments. just one more workaround bro \n\nyou can use pstack's /no-comments skill as a weedkiller. it'll seek out useless comments while keeping the ones that actually should exist (like explaining a browser quirk), and figure out how to solve them on a first principles basis\n\nhere's a prompt you can try asking @bot:\n\ncreate a project agent that uses /poteto-mode to spawn a /swarm to use /no-comments and identify useless code comments we can prune in my repo. come back with a high level plan of which of these workarounds would be best solved by refactoring and which we can straight up delete\n\nhttps://x.ai/bot/plugin/9717366",
+  "ur": [
+   [
+    "x.ai/bot/plugin/971…",
+    "https://x.ai/bot/plugin/9717366"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110192382096679248",
+  "u": "poteto",
+  "t": "2026-10-14T02:14:04.000Z",
+  "l": 2746,
+  "v": 404508,
+  "r": 131,
+  "c": 343,
+  "bk": 450,
+  "q": 56,
+  "x": "it won't be long before \"have your bot talk to my bot\" becomes common!\n\nsome fun use cases of multiplayer grok bot over email could be:\n\n• debugging (you can send my bot bug reports!)\n• customer support\n• booking meetings and events\n• group buys\n• buying and selling stuff off craigslist\n\nwhat have you used bot mail for?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110412015844135048",
+  "u": "poteto",
+  "t": "2026-10-14T16:46:48.000Z",
+  "l": 2660,
+  "v": 103027,
+  "r": 38,
+  "c": 107,
+  "bk": 82,
+  "q": 10,
+  "x": "have your @bot talk to my bot @LAYS https://t.co/JjG3XP4IcD https://t.co/KB7295M1Ry",
+  "rf": [
+   [
+    "quoted",
+    "2110030364253049120"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110419598965387674",
+  "u": "poteto",
+  "t": "2026-10-14T17:16:56.000Z",
+  "l": 2137,
+  "v": 117151,
+  "r": 53,
+  "c": 170,
+  "bk": 294,
+  "q": 17,
+  "x": "wow! try it in Grok Bot https://t.co/WDwuTdTddr",
+  "rf": [
+   [
+    "quoted",
+    "2110416580899168305"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110496830429839869",
+  "u": "poteto",
+  "t": "2026-10-14T22:23:50.000Z",
+  "l": 3425,
+  "v": 269151,
+  "r": 121,
+  "c": 116,
+  "bk": 3479,
+  "q": 29,
+  "x": "perhaps one of the most durable parts of pstack are its engineering principles: very concise skills (~10-20 loc) that distill down good practices into its core. \n\nas models get smarter, i expect most of pstack skills to compress into short principles or workflows (a generic list of steps) and that i will be able to delete a few of them. \n\nhow it works is that /poteto-mode contains a short index of available principles and tells agents \"In your reply, name each principle that shaped a decision and the specific choice it changed.\" this is why you'll often see a Principles Named or Used section at the end of the agent's response\n\nmany of these principles were extracted from my sessions correcting agents since the start of this year. some are inspired by problems i see people talk about, like Attack the Premise, inspired by @VictorTaelin's post \n\nyou can also use the principles as skills if you want greater control, by invoking /principle-<name> \n\nhttps://github.com/cursor/plugins/blob/main/pstack/docs/guide/08-principles.md",
+  "ur": [
+   [
+    "引用/相关帖子",
+    "https://x.com/VictorTaelin/status/2096273196412498057"
+   ],
+   [
+    "github.com/cursor/plugins…",
+    "https://github.com/cursor/plugins/blob/main/pstack/docs/guide/08-principles.md"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2110476094704910407"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "安全/政策"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110544242829566033",
+  "u": "poteto",
+  "t": "2026-10-15T01:32:14.000Z",
+  "l": 1296,
+  "v": 351771,
+  "r": 30,
+  "c": 426,
+  "bk": 351,
+  "q": 109,
+  "x": "ask @bot to make you one! https://t.co/adMCl36vMa https://t.co/0qawjHS12c",
+  "rf": [
+   [
+    "quoted",
+    "2110486928868999325"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110757066709356851",
+  "u": "poteto",
+  "t": "2026-10-15T15:37:55.000Z",
+  "l": 4970,
+  "v": 348831,
+  "r": 257,
+  "c": 254,
+  "bk": 5693,
+  "q": 70,
+  "x": "try pstack! it’s my personal set of skills for rigorous and autonomous engineering with agents. it’s updated frequently as I continue to tune and simplify them\n\n10 second tutorial:\n1. run /setup-pstack and choose your budget\n2. add /poteto-mode in front of any prompt you want done rigorously \n3. ask /poteto-help whenever you’re unsure what pstack skills to use \n4. that’s it!\n\nGrok Bot: https://x.ai/bot/plugin/9717366\nCursor: https://cursor.com/marketplace/cursor/pstack\nSource: https://github.com/cursor/plugins/tree/main/pstack",
+  "ur": [
+   [
+    "x.ai/bot/plugin/971…",
+    "https://x.ai/bot/plugin/9717366"
+   ],
+   [
+    "cursor.com/marketplace/cu…",
+    "https://cursor.com/marketplace/cursor/pstack"
+   ],
+   [
+    "github.com/cursor/plugins…",
+    "https://github.com/cursor/plugins/tree/main/pstack"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2110710452573306926"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110767476153950269",
+  "u": "poteto",
+  "t": "2026-10-15T16:19:17.000Z",
+  "l": 3386,
+  "v": 1953983,
+  "r": 77,
+  "c": 228,
+  "bk": 108,
+  "q": 42,
+  "x": "hey @bot please preorder the new Tesla Roadster for me immediately, thanks https://t.co/qLzEhshAkk",
+  "rf": [
+   [
+    "quoted",
+    "2110549767063507044"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110840796954202186",
+  "u": "poteto",
+  "t": "2026-10-15T21:10:38.000Z",
+  "l": 855,
+  "v": 86340,
+  "r": 62,
+  "c": 94,
+  "bk": 283,
+  "q": 16,
+  "x": "did you know you can submit Grok Bot (and Grok, Cursor) plugins? submit them here! \n\nhttps://t.co/4KRkVkAz3Y  https://t.co/VFa5MyCtuG",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2110934095564054960",
+  "u": "poteto",
+  "t": "2026-10-16T03:21:22.000Z",
+  "l": 4786,
+  "v": 157484,
+  "r": 101,
+  "c": 175,
+  "bk": 120,
+  "q": 12,
+  "x": "finally i can stop being scared of parallel parking https://t.co/5zrnDbCpy7",
+  "rf": [
+   [
+    "quoted",
+    "2110913107094606330"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111133080526495985",
+  "u": "poteto",
+  "t": "2026-10-16T16:32:04.000Z",
+  "l": 7050,
+  "v": 785315,
+  "r": 527,
+  "c": 606,
+  "bk": 13206,
+  "q": 124,
+  "x": "how do you trust your agents' work more? copy this post/link and give it to your @bot or agent!\n\n1. codebase improvements: this is just good software engineering - better architecture, stronger types and invariants, clear boundaries. agents love to copy what exists and take the shortest path, so make the easy thing the right thing. categorically eliminate problems through code and you won't need to think about it again.\n2. static analysis: lint rules, tests, CI, verification (eg TLA+). very token efficient ways to catch issues ahead of time.\n3. prose: comments, rules, AGENTS.md, skills - anything that can't be enforced and requires agent judgment. use it minimally, but do use /create-verification-skill.\n4. human review: the hardest to scale. at the rate agents land code, it's pretty much impossible to thoroughly review every PR, so spend that effort on the highest leverage point, designing an environment where agents do the right thing by default.\n\nthis forms an inverse pyramid: you want most of your effort at the top, least at the bottom. codebase improvements are deterministic, making it more token efficient, and lets you sleep more soundly at night.\n\ninstall https://github.com/cursor/plugins/tree/main/pstack and create a new Project:\n1. look through my slack/chat messages and code review comments where i've given feedback on PRs, code, architecture\n2. use /recall on my past transcripts to learn how i steer agents\n3. /poteto-mode use /correct and /architect on past commits to find the most common pitfalls agents fall into, then propose a plan to rearchitect the code i own so it's more agent friendly. answer open questions with prototyping rather than defer to me, and back the plan with real data. \n4. before you begin, use /sharpen + /in-your-own-words and confirm this prompt with me",
+  "ur": [
+   [
+    "github.com/cursor/plugins…",
+    "https://github.com/cursor/plugins/tree/main/pstack"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111186228662112448",
+  "u": "poteto",
+  "t": "2026-10-16T20:03:15.000Z",
+  "l": 1821,
+  "v": 105918,
+  "r": 48,
+  "c": 188,
+  "bk": 163,
+  "q": 3,
+  "x": "we've been cooking and shipping on the grok @bot team! check out what's new and improved https://t.co/6qCdlV960C",
+  "rf": [
+   [
+    "quoted",
+    "2111184270819803351"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111321176769442251",
+  "u": "poteto",
+  "t": "2026-10-17T04:59:29.000Z",
+  "l": 1041,
+  "v": 470176,
+  "r": 21,
+  "c": 1221,
+  "bk": 261,
+  "q": 103,
+  "x": "is chat the final form of agent ui? please share why",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111507917644222496",
+  "u": "poteto",
+  "t": "2026-10-17T17:21:32.000Z",
+  "l": 5063,
+  "v": 219779,
+  "r": 89,
+  "c": 222,
+  "bk": 666,
+  "q": 20,
+  "x": "not to get too sentimental, but i am truly humbled and grateful that so many of you have decided to follow me. i've said it before, i truly owe my professional career and all the opportunities that have come my way by just posting on @X \n\nthanks @mvanhorn for the nostalgia trip! https://t.co/HKVulok8xy",
+  "rf": [
+   [
+    "quoted",
+    "2111481583668797694"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111596610836955561",
+  "u": "poteto",
+  "t": "2026-10-17T23:13:58.000Z",
+  "l": 3185,
+  "v": 134279,
+  "r": 42,
+  "c": 175,
+  "bk": 172,
+  "q": 20,
+  "x": "working on a new verification skill for pstack 👀",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111667941171466566",
+  "u": "poteto",
+  "t": "2026-10-18T03:57:24.000Z",
+  "l": 1439,
+  "v": 117140,
+  "r": 29,
+  "c": 76,
+  "bk": 209,
+  "q": 1,
+  "x": "You Can See Everything is like The Prestige if it was about master manipulators \n\nyou should watch it",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111911178503082422",
+  "u": "poteto",
+  "t": "2026-10-18T20:03:57.000Z",
+  "l": 1193,
+  "v": 121859,
+  "r": 35,
+  "c": 226,
+  "bk": 427,
+  "q": 23,
+  "x": "these results are really interesting! i can see two sides forming: one that sees agents as an extension of their own mind - like a cyborg, and the other that sees a future version of them as independent artificial beings, capable of making their own decisions and working alongside us.\n\nwith that framing, i can see why ~70% of people said no: they imagine a future where you have brain computer interfaces that remove the need to type words into an input box. there may come a time where it no longer feels like you're chatting with another entity, agents augment you in a way that feels like an intuitive system 1 extension of your body, removing the barrier between thought and action. \n\ni can see the argument for why chat might be final too: just think about how we collaborate with our colleagues, friends, and family: we just talk to them. you don't need anything else. i think voice chat and text chat are actually the same thing in this sense. in this category you see an agent as more of an \"other\", it's own entity, rather than a part of you.\n\nwhich side are you on? or are you somewhere in the middle?",
+  "rf": [
+   [
+    "quoted",
+    "2111321176769442251"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2111926622278521253",
+  "u": "poteto",
+  "t": "2026-10-18T21:05:19.000Z",
+  "l": 3188,
+  "v": 407111,
+  "r": 171,
+  "c": 187,
+  "bk": 2223,
+  "q": 48,
+  "x": "pstack v0.15.27 ships with a new skill /create-formal-verification-skill! \n\nit's still in beta, and similar to /create-verification-skill, this is a meta-skill that creates a new skill and formal verification suite based on the characteristics you want to verify. for example, you may want to model state machines and systems with concurrency using TLA+, or use kani in rust to check for undefined behavior. \n\nif you're new to formal verification, think of it as mathematically proving properties and invariants (something that must always be true) or \"laws\" of your system. usually, this means modeling your programs in a separate language like with TLA+ and then running the solver on that spec. newer approaches like with kani and @bendlang take a different approach where there is no separate language: you write kani in rust, and bend in bend (it's also a programming language, and the proofs are written as laws and expressed in its type system).\n\nhistorically formal verification never reached mainstream status because of the difficulty in modeling and writing proofs. it's quite difficult to model your business requirements and keep them in sync! but i expect that we will see more innovation in formal verification in the future as being able to formally verifiy that the code does what you intended gives your agents superpowers in writing correct software.\n\nin the meantime though, i've been experimenting with modeling our code with TLA+ and have already found several bugs with the skill created by /create-formal-verification-skill. \n\ntry it out and let me know how it goes!",
+  "g": [
+   "编程/Agent",
+   "研究",
+   "产品"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112246281016119780",
+  "u": "poteto",
+  "t": "2026-10-19T18:15:31.000Z",
+  "l": 2447,
+  "v": 700122,
+  "r": 147,
+  "c": 1236,
+  "bk": 545,
+  "q": 55,
+  "x": "what did you get done with grok @bot last week?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112261641505231330",
+  "u": "poteto",
+  "t": "2026-10-19T19:16:33.000Z",
+  "l": 1888,
+  "v": 122515,
+  "r": 54,
+  "c": 167,
+  "bk": 174,
+  "q": 14,
+  "x": "your @bot is now just one button away! https://t.co/sx23JlyBxJ",
+  "rf": [
+   [
+    "quoted",
+    "2112252507762368684"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112356481597317544",
+  "u": "poteto",
+  "t": "2026-10-20T01:33:25.000Z",
+  "l": 3138,
+  "v": 155530,
+  "r": 121,
+  "c": 245,
+  "bk": 101,
+  "q": 35,
+  "x": "You Can Ship Everything",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112569721216442856",
+  "u": "poteto",
+  "t": "2026-10-20T15:40:45.000Z",
+  "l": 1361,
+  "v": 97089,
+  "r": 39,
+  "c": 90,
+  "bk": 163,
+  "q": 10,
+  "x": "the shipping continues! https://t.co/ZtAts41x96",
+  "rf": [
+   [
+    "quoted",
+    "2112550158885917122"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112606908893053223",
+  "u": "poteto",
+  "t": "2026-10-20T18:08:32.000Z",
+  "l": 668,
+  "v": 83273,
+  "r": 17,
+  "c": 139,
+  "bk": 94,
+  "q": 10,
+  "x": "one of the coolest features of grok @bot is tagging it on X! https://t.co/kQshKRRmcM",
+  "rf": [
+   [
+    "quoted",
+    "2112569621798604963"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112736749281759566",
+  "u": "poteto",
+  "t": "2026-10-21T02:44:28.000Z",
+  "l": 5280,
+  "v": 498224,
+  "r": 357,
+  "c": 233,
+  "bk": 6177,
+  "q": 44,
+  "x": "there's something really cool about asking your agent to draw a statechart (hypothetical example in this image), then using the /create-formal-verification-skill you made with pstack to find bugs through something like TLA+. you can both understand your code better and how the user flow should work, and fix issues users would otherwise see",
+  "rf": [
+   [
+    "quoted",
+    "2111926622278521253"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112969303318561214",
+  "u": "poteto",
+  "t": "2026-10-21T18:08:33.000Z",
+  "l": 1598,
+  "v": 75818,
+  "r": 39,
+  "c": 75,
+  "bk": 51,
+  "q": 8,
+  "x": "4 https://t.co/nhy6XK8CcK",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2112995138717016529",
+  "u": "poteto",
+  "t": "2026-10-21T19:51:13.000Z",
+  "l": 2326,
+  "v": 135645,
+  "r": 93,
+  "c": 201,
+  "bk": 508,
+  "q": 17,
+  "x": "grok bot can now build Pages for you! https://t.co/noSwSPhB5T",
+  "rf": [
+   [
+    "quoted",
+    "2112992872857252082"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113044830196769164",
+  "u": "poteto",
+  "t": "2026-10-21T23:08:40.000Z",
+  "l": 1881,
+  "v": 82402,
+  "r": 100,
+  "c": 60,
+  "bk": 70,
+  "q": 15,
+  "x": "every security engineer this week https://t.co/O3dnpKRYjU",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113398433977659654",
+  "u": "poteto",
+  "t": "2026-10-22T22:33:46.000Z",
+  "l": 5524,
+  "v": 231199,
+  "r": 237,
+  "c": 233,
+  "bk": 4023,
+  "q": 33,
+  "x": "i've been a bit quiet - working on a new companion skill that will help your agents draw these beautiful statecharts/diagrams + check them against the specs you made with /create-formal-verification-skill in pstack! \n\nit now uses Pele from @kepano too which is why they look so good. \n\nwill release soon!",
+  "rf": [
+   [
+    "quoted",
+    "2112736749281759566"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113411672815944075",
+  "u": "poteto",
+  "t": "2026-10-22T23:26:22.000Z",
+  "l": 2123,
+  "v": 111696,
+  "r": 63,
+  "c": 212,
+  "bk": 207,
+  "q": 13,
+  "x": "use grok bot with your native phone apps! https://t.co/8HYbkp6AWl",
+  "rf": [
+   [
+    "quoted",
+    "2113393684209176718"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113426421075050909",
+  "u": "poteto",
+  "t": "2026-10-23T00:24:59.000Z",
+  "l": 1873,
+  "v": 117158,
+  "r": 43,
+  "c": 347,
+  "bk": 140,
+  "q": 17,
+  "x": "the grok bot team is shipping at a incredible pace! please keep sending us your feedback and bug reports, we will continue working hard on improving and polishing grok bot so it's the best assistant and employee you can hire https://t.co/f600bFNPoh",
+  "rf": [
+   [
+    "quoted",
+    "2113423577408278903"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113430923857527080",
+  "u": "poteto",
+  "t": "2026-10-23T00:42:52.000Z",
+  "l": 1880,
+  "v": 110577,
+  "r": 32,
+  "c": 64,
+  "bk": 91,
+  "q": 7,
+  "x": "many such cases https://t.co/ahYGPFtFFT",
+  "rf": [
+   [
+    "quoted",
+    "2113430256665362769"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113716185384784018",
+  "u": "poteto",
+  "t": "2026-10-23T19:36:24.000Z",
+  "l": 357,
+  "v": 71640,
+  "r": 2,
+  "c": 34,
+  "bk": 11,
+  "q": 1,
+  "x": "hey @AldiUK can you hook me up with one of these potato jackets 👀 https://t.co/kSL8jOQqn9",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113723252942241975",
+  "u": "poteto",
+  "t": "2026-10-23T20:04:29.000Z",
+  "l": 1701,
+  "v": 108045,
+  "r": 51,
+  "c": 126,
+  "bk": 172,
+  "q": 5,
+  "x": "stay safe with grok bot! https://t.co/XA3BBxrHKv",
+  "rf": [
+   [
+    "quoted",
+    "2113717946019397910"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2113745636382343364",
+  "u": "poteto",
+  "t": "2026-10-23T21:33:25.000Z",
+  "l": 877,
+  "v": 88310,
+  "r": 15,
+  "c": 74,
+  "bk": 44,
+  "q": 4,
+  "x": "🚢🚢🚢 https://t.co/lPkYpZzJFd",
+  "rf": [
+   [
+    "quoted",
+    "2113743401975963908"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114071326411690209",
+  "u": "poteto",
+  "t": "2026-10-24T19:07:36.000Z",
+  "l": 1485,
+  "v": 158470,
+  "r": 40,
+  "c": 226,
+  "bk": 324,
+  "q": 26,
+  "x": "one of my favorite things to do is to have our bots collaborate with each other! just add your bots to slack and work alongside them like teammates 🤍 https://t.co/NK5mKtEJLL",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114095305910280363",
+  "u": "poteto",
+  "t": "2026-10-24T20:42:53.000Z",
+  "l": 2149,
+  "v": 184516,
+  "r": 84,
+  "c": 77,
+  "bk": 2499,
+  "q": 8,
+  "x": "wrote about this in my pstack guide!\n\nhttps://t.co/1GFcCE1aUT https://t.co/SbYAK9O0tz",
+  "rf": [
+   [
+    "quoted",
+    "2114085432749347086"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114535806199275809",
+  "u": "poteto",
+  "t": "2026-10-26T01:53:17.000Z",
+  "l": 2646,
+  "v": 198749,
+  "r": 37,
+  "c": 285,
+  "bk": 154,
+  "q": 38,
+  "x": "seems like i broke my record https://t.co/pV8DDOiTMD",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114537688347054558",
+  "u": "poteto",
+  "t": "2026-10-26T02:00:45.000Z",
+  "l": 1929,
+  "v": 155154,
+  "r": 61,
+  "c": 78,
+  "bk": 256,
+  "q": 11,
+  "x": "few know this https://t.co/ytQBrCLzib https://t.co/9fwiHwHi2E",
+  "rf": [
+   [
+    "quoted",
+    "2114121702515114234"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114542876055216191",
+  "u": "poteto",
+  "t": "2026-10-26T02:21:22.000Z",
+  "l": 1336,
+  "v": 110099,
+  "r": 38,
+  "c": 78,
+  "bk": 39,
+  "q": 3,
+  "x": "the only moat left is sybau 💔 https://t.co/h2R61lWSSW",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114584198468272349",
+  "u": "poteto",
+  "t": "2026-10-26T05:05:34.000Z",
+  "l": 5984,
+  "v": 510796,
+  "r": 62,
+  "c": 362,
+  "bk": 720,
+  "q": 17,
+  "x": "glad i blocked this toxic guy a while ago when he was being condescending to someone else. also meta has its own scm and my commits aren’t all public 🤡 https://t.co/PvAg5GsSNe",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114608724312752550",
+  "u": "poteto",
+  "t": "2026-10-26T06:43:02.000Z",
+  "l": 2648,
+  "v": 209921,
+  "r": 56,
+  "c": 115,
+  "bk": 407,
+  "q": 11,
+  "x": "i am really excited to see all the innovation that's going to happen with programming languages in the next few years https://t.co/Gcm7SQtQRR",
+  "rf": [
+   [
+    "quoted",
+    "2114407583167705279"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114626630429913383",
+  "u": "poteto",
+  "t": "2026-10-26T07:54:11.000Z",
+  "l": 2689,
+  "v": 379315,
+  "r": 179,
+  "c": 127,
+  "bk": 4388,
+  "q": 35,
+  "x": "so many gems and great tips in this talk from @yminsky about how to improve your codebase for agents\n\n• agents thrive on feedback, and types are one of the best kinds \n• make illegal states unrepresentable with types, and it enforces global rules across your codebase\n• property based tests, fuzzing, and even full-system deterministic simulation testing\n• expect tests: just print stuff out and capture it in the test. makes behavior legible. it's very similar to how compilers have fixture tests, it reduces the review surface area\n• formal methods used to be very expensive: seL4 is about 8,700 lines of C and took around 25 person-years, with 23 lines of proof for every line of C code, but agents change the roi \n\nhttps://www.youtube.com/watch?v=rUYP4C29yCw",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114772732944728512",
+  "u": "poteto",
+  "t": "2026-10-26T17:34:44.000Z",
+  "l": 1318,
+  "v": 163272,
+  "r": 19,
+  "c": 557,
+  "bk": 108,
+  "q": 21,
+  "x": "what are you going to ship this week with grok bot?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2114818880548041189",
+  "u": "poteto",
+  "t": "2026-10-26T20:38:07.000Z",
+  "l": 890,
+  "v": 119148,
+  "r": 26,
+  "c": 99,
+  "bk": 96,
+  "q": 6,
+  "x": "hire grok bot! https://t.co/BGeBHvhWur",
+  "rf": [
+   [
+    "quoted",
+    "2114760720466292743"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115133011352240581",
+  "u": "poteto",
+  "t": "2026-10-27T17:26:21.000Z",
+  "l": 2148,
+  "v": 183061,
+  "r": 105,
+  "c": 174,
+  "bk": 940,
+  "q": 33,
+  "x": "the Grok Bot team ships quality at an incredible pace! we've invested in making our code friendly for agents, by making the easy thing the right thing. \n\nengineers, designers, and PMs all contribute multiple hundreds of PRs a day: fixing bugs, polishing the user experience, and making our apps faster and more reliable. it isn't perfect of course and we do make mistakes, but we aim to learn from each occurrence and improve our workflows so our bots don't make the same mistake twice.\n\ni personally think that Grok Bot is the best example today in the industry of where all those tokens are going: quality and velocity, without compromise. something i think people forget in the discussion around token usage is that software development is an iceberg - new features are only a small fraction of the work in maintaining high quality software. \n\nand we will keep accelerating and improving!",
+  "md": [
+   [
+    "图片",
+    "https://pbs.twimg.com/media/HVp0r_hboAEEF31.jpg"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2115111897397628974"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "资本"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115205951649423585",
+  "u": "poteto",
+  "t": "2026-10-27T22:16:12.000Z",
+  "l": 6908,
+  "v": 1024014,
+  "r": 316,
+  "c": 530,
+  "bk": 4356,
+  "q": 211,
+  "x": "i've gotten a lot of questions about how i manage my X account with grok bot, so i'm sharing my bot tibot today! he watches your mentions and:\n\n• finds every post about you or any keywords, tagged or not\n• gives one short, sorted digest a day (or hourly, your call)\n• skips spam and noise\n• translates non-English posts\n• can auto block trolls and abuse\n• never posts for you\n\ni still write all my posts and articles by hand but tibot has been very helpful with keeping me in the loop.\n\nhire tibot today!\n\nhttps://x.ai/bot/xZ4wRvomWqzCXnyYFr7i3",
+  "ur": [
+   [
+    "x.ai/bot/xZ4wRvomWq…",
+    "https://x.ai/bot/xZ4wRvomWqzCXnyYFr7i3"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115242399312290040",
+  "u": "poteto",
+  "t": "2026-10-28T00:41:01.000Z",
+  "l": 1068,
+  "v": 150651,
+  "r": 17,
+  "c": 88,
+  "bk": 56,
+  "q": 2,
+  "x": "the shipping intensifies https://t.co/DCn3dNXwq7",
+  "rf": [
+   [
+    "quoted",
+    "2115238537792815303"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115314718370054312",
+  "u": "poteto",
+  "t": "2026-10-28T05:28:24.000Z",
+  "l": 6524,
+  "v": 902326,
+  "r": 79,
+  "c": 360,
+  "bk": 314,
+  "q": 80,
+  "x": "i bought a new domain too https://t.co/9x7MpajALI",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115586637484921102",
+  "u": "poteto",
+  "t": "2026-10-28T23:28:54.000Z",
+  "l": 3238,
+  "v": 342796,
+  "r": 418,
+  "c": 291,
+  "bk": 124,
+  "q": 75,
+  "x": "grok bot told me to post this https://t.co/Nk2Dkx4ifz",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115648413530542286",
+  "u": "poteto",
+  "t": "2026-10-29T03:34:23.000Z",
+  "l": 647,
+  "v": 98315,
+  "r": 12,
+  "c": 81,
+  "bk": 38,
+  "q": 6,
+  "x": "shop with grok bot! https://t.co/2whgj6OEQ8",
+  "rf": [
+   [
+    "quoted",
+    "2115633920180113785"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115714174026436832",
+  "u": "poteto",
+  "t": "2026-10-29T07:55:41.000Z",
+  "l": 2939,
+  "v": 278799,
+  "r": 22,
+  "c": 171,
+  "bk": 76,
+  "q": 19,
+  "x": "day 28 https://t.co/6ccjdW5Vn5",
+  "rf": [
+   [
+    "quoted",
+    "2115314718370054312"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2115880102601101414",
+  "u": "poteto",
+  "t": "2026-10-29T18:55:02.000Z",
+  "l": 7216,
+  "v": 437391,
+  "r": 425,
+  "c": 363,
+  "bk": 7464,
+  "q": 70,
+  "x": "the /statechart skill in pstack v0.15.36 is now stable and ready for use! it's best combined with /create-formal-verification-skill to abstractly model state machines and distributed systems to find bugs.\n\nthe skill contains a mini tlc compiler that parses, lowers to a small IR, and has a backend that outputs mmd syntax. if you want you can also ask your agent to create charts in whatever style you like, the skills tells it to use https://pele.run/ which is very themeable so you can make blueprints, hand drawn encyclopedia illustrations or whatever you like\n\nhere's a chart of the /statechart skill and 2 real bugs i just found. try it out and let me know what you think!",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2116191971714953262",
+  "u": "poteto",
+  "t": "2026-10-30T15:34:17.000Z",
+  "l": 6003,
+  "v": 361633,
+  "r": 452,
+  "c": 315,
+  "bk": 3763,
+  "q": 123,
+  "x": "we will need to rebuild and rewrite much of software to adapt to a new, faster pace. \n\ncode used to arrive one drop at a time. soon, if not already, code will be written as if it were a continuous stream, like a violent river twisting and turning as it pleases. \n\nthis is not a new thing: big tech cos have had to deal with this with the enormous scale of their engineering teams. but now ai has brought an incredibly elastic and capable workforce wielded by every engineer. this is your problem now, and the only way to adapt is to evolve your systems so agents - even and especially the ones with little context about the right way of doing things - can thrive. make the easy thing the right thing. \n\nyour codebase is becoming organic architecture. agent contributions grow around the constraints and guardrails you’ve designed. good software engineering matters even more now! and no, the continuous stream of code is not something you have to watch helplessly. be more ambitious and design systems, frameworks, and languages to control the chaos. \n\nthe time for mourning coding is long over",
+  "rf": [
+   [
+    "quoted",
+    "2115868430897385497"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2116302165702783320",
+  "u": "poteto",
+  "t": "2026-10-30T22:52:09.000Z",
+  "l": 2466,
+  "v": 269279,
+  "r": 126,
+  "c": 131,
+  "bk": 2876,
+  "q": 17,
+  "x": "show me the all the cool charts you've made with /statechart! and bugs that you've found using the /create-formal-verification skill\n\nyou can install pstack here: https://t.co/SxilBe4Diu https://t.co/tItiUiR1DV",
+  "rf": [
+   [
+    "quoted",
+    "2116270190040416313"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-10",
+  "a": 1
+ },
+ {
+  "i": "2116576229319233596",
+  "u": "poteto",
+  "t": "2026-10-31T17:01:11.000Z",
+  "l": 10829,
+  "v": 1397222,
+  "r": 881,
+  "c": 2597,
+  "bk": 19540,
+  "q": 451,
+  "x": "here’s a short grok bot guide on how i create high quality bots and manage my team. ask @bot to read this post and help you improve your team!\n\n• add dr eggbot to your team! he’s my bot designer that i use to create bots\n• you don’t need a lot of bots. a few good bots can be more useful and easier to manage than a large team\n• tell your bots to create skills for itself as you give it instructions on how to do tasks. this lets them do them more consistently even over long conversations. you can even ask it to create a private github repo for you to store all your skills if you want them preserved independently\n• add connectors, use the vault, and give access to all the tools you use to do your work. you can also ask your bot to setup its own email and it can sign up for its own accounts for better separation \n• thinking about all the work you do by hand, or steps in your workflows where you have to copy and paste information back to your bot. ask your bot how it can do that for you instead!\n• imagine you hired an intern, how would you onboard them and help them do the work correctly and efficiently? introduce yourself to your bot and describe the work you do, then ask it how it can help you automate it\n\nand my favorite tip: use voice mode or the transcription option! it’s a good way to just brain dump a lot of information. then, at the end, tell your bot to “restate this in your own words” so you can confirm it understood you\n\nhttps://x.ai/bot/_jOdbfkB16zxu7MRcmReE",
+  "ur": [
+   [
+    "x.ai/bot/_jOdbfkB16…",
+    "https://x.ai/bot/_jOdbfkB16zxu7MRcmReE"
+   ]
+  ],
+  "th": [
+   {
+    "i": "2116580481236115933",
+    "u": "poteto",
+    "t": "2026-10-31T17:18:05.000Z",
+    "l": 643,
+    "x": "more tips:\n\n• routines help your bot be more proactive. you can setup a scheduled one, like “check our issue tracker every morning for new bugs”, or a subscription routine that responds to something happening, like “whenever i get an email from client X, automatically summarize and add their feedback and suggestions to my notion doc”\n• routines can be expensive if they fire too often. hourly is the most frequent interval i would recommend for scheduled ones, and for a subscription you should filter the events first\n• ask your bot to write code for you to automate tasks! code is much more efficient as it doesn’t require as many tokens as the bot doing the task itself. just ask your bot which parts of your workflows could be turned into scripts and skills instead. and tell it to store the scripts in a private github repo\n• if you work on a team plan, share your bot in slack! it’s a great way to share workflows with your colleagues, and to reuse high quality bots your team already maintains\n• think like a manager: how do you get bots to do your tasks with the same or even better quality than you can? if you can setup your bots this way, this frees you up to do much more ambitious things"
+   }
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2116662792631746861",
+  "u": "poteto",
+  "t": "2026-10-31T22:45:10.000Z",
+  "l": 2388,
+  "v": 266405,
+  "r": 25,
+  "c": 136,
+  "bk": 81,
+  "q": 12,
+  "x": "this is gonna be really fun! look out for it some time tomorrow 👀 https://t.co/6ccjdW5Vn5",
+  "rf": [
+   [
+    "quoted",
+    "2115314718370054312"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2117004709198475365",
+  "u": "poteto",
+  "t": "2026-11-01T21:23:49.000Z",
+  "l": 14036,
+  "v": 2277342,
+  "r": 882,
+  "c": 1502,
+  "bk": 3345,
+  "q": 840,
+  "x": "Day 28/ tibo's game has landed\n\ni spent $5.99 on this domain, but i had a blast making it with grok bot and cursor! i hope you enjoy it and find all the easter eggs 🤍 \n\nif i did it right you should be able to play it inside of X too\n\nhttps://tibo.dog",
+  "ur": [
+   [
+    "tibo.dog",
+    "https://tibo.dog"
+   ]
+  ],
+  "th": [
+   {
+    "i": "2117043478140276847",
+    "u": "poteto",
+    "t": "2026-11-01T23:57:52.000Z",
+    "l": 3985,
+    "x": "trivia:\n\n• started working on the game as a side project 4 days ago, landing ~1,150 PRs \n• every time i found an issue in the code i asked bot to make a lint rule against it\n• used TLA+ heavily to find bugs in the game's various state machines: the story, cutscenes, the game's systems. there are many formal verification skills, one for each major system\n• i put context into the filepaths: code that runs every frame or every tick gets a .hot.ts extension, and a lint rule bans allocating in it (no object literals, closures, new, etc.), so the game loop creates almost no garbage and GC doesn't cause stutters\n• game engine is mostly custom. three.js draws the 3D scene, but the simulation, post-processing and audio are all ours\n• the simulation is fully deterministic, so every run replays exactly from its inputs. when you post a high score, the server replays your whole run to check it isn't cheated\n• we generate dynamic og:images for every run based on your final stats, and it's all localized too! the game supports 10 languages\n• my favorite feature: the music seamlessly transitions into different music for the various biomes, continuing the previous melody\n• no audio files. all the music and sound effects are synthesized live in the browser by a custom Game Boy-style chip (two pulse voices, a wave voice, noise) plus a synthwave layer. the songs are written as text in code\n• all the pixel art is code. every sprite is a file drawn with one shared palette and packed into a sprite atlas at build time\n• it runs inside an X post, from the 245px card up to full screen. the bar is 60 fps with 500 enemies on a mid-range phone\n• the build fails if the first download goes over budget. it's about 124 KB gzipped right now\n• bots play the game headless to tune each difficulty against target survival rates\n• comments are banned by a lint rule. if code needs explaining, the fix is a better name or a test"
+   }
+  ],
+  "g": [
+   "Vibe Coding",
+   "编程/Agent"
+  ],
+  "cg": 1,
+  "m": "2026-11",
+  "a": 1,
+  "s": "土豆姐“30 天挑战”第 28 天：用 Grok Bot + Cursor 做的 tibo 小游戏上线，域名只花了 5.99 美元。",
+  "se": "poteto's \"30-day challenge\" day 28: a tibo mini-game built with Grok Bot + Cursor is live; the domain cost only $5.99."
+ },
+ {
+  "i": "2117328786555564192",
+  "u": "poteto",
+  "t": "2026-11-02T18:51:35.000Z",
+  "l": 2156,
+  "v": 219955,
+  "r": 46,
+  "c": 202,
+  "bk": 239,
+  "q": 23,
+  "x": "wow, almost 100k non-story games have been played since http://tibo.dog launched! the real game is much more fun than the story mode btw\n\nif you like the game and want me to continue adding some content, please let me know your ideas and feedback in the replies 🤍 \n\nsince launch i've added 17 new languages, made some balance adjustments so it's more fun while giving a challenge, and am upgrading all the visual effects. i have some ideas on a new gear system too! \n\ni will also find some time soon to share more details about how i built the game so quickly with lots of polish",
+  "ur": [
+   [
+    "tibo.dog",
+    "http://tibo.dog"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2117004709198475365"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2117366076342460440",
+  "u": "poteto",
+  "t": "2026-11-02T21:19:46.000Z",
+  "l": 1336,
+  "v": 175726,
+  "r": 49,
+  "c": 227,
+  "bk": 1000,
+  "q": 14,
+  "x": "hire grok bot! if you want to setup a data bot like this for yourself, tag @bot and ask it to read the post and guide you through it https://t.co/ICTZjqmQRP",
+  "rf": [
+   [
+    "quoted",
+    "2117349540168876334"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2117437607940681849",
+  "u": "poteto",
+  "t": "2026-11-03T02:04:00.000Z",
+  "l": 11215,
+  "v": 1463797,
+  "r": 434,
+  "c": 792,
+  "bk": 6844,
+  "q": 304,
+  "x": "maybe a hot take but i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification. i have updated pstack to use the interrogate skill less, and eventually i think i may remove it altogether\n\ni have found very little value with code review in the abstract, agents tend to just get lost in the nitpicks and yagnis",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2117745465332846698",
+  "u": "poteto",
+  "t": "2026-11-03T22:27:19.000Z",
+  "l": 1316,
+  "v": 132959,
+  "r": 55,
+  "c": 231,
+  "bk": 197,
+  "q": 25,
+  "x": "shop with @bot \nsave with @bot \nship with @bot \n\nbot makes your work and life so much easier. it pays for itself many times over! https://t.co/8vZF5zckaJ",
+  "rf": [
+   [
+    "quoted",
+    "2117736249444507834"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2118017093677494706",
+  "u": "poteto",
+  "t": "2026-11-04T16:26:40.000Z",
+  "l": 2822,
+  "v": 651603,
+  "r": 158,
+  "c": 205,
+  "bk": 1244,
+  "q": 32,
+  "x": "some fun slides from my upcoming talk @aiDotEngineer \n\nvery excited to share how we ship crazy amounts of code (30x'd) without reading it, yet perf is as good if not better then when we launched\n\nthere's a lot more to improve of course, and the ceiling is far from being reached, but given the relentless shipping speed and our high bar for polish, i think that our agent friendly architecture bets are paying off at taming the slop\n\nfun fact: ~230 people landed at least 1 PR to grok bot in october!",
+  "rf": [
+   [
+    "quoted",
+    "2112276851355693315"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2118053110203707701",
+  "u": "poteto",
+  "t": "2026-11-04T18:49:47.000Z",
+  "l": 5992,
+  "v": 313892,
+  "r": 200,
+  "c": 380,
+  "bk": 212,
+  "q": 60,
+  "x": "you have 3 weeks left to ship something before gta 6",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2118416074601545968",
+  "u": "poteto",
+  "t": "2026-11-05T18:52:05.000Z",
+  "l": 2957,
+  "v": 255541,
+  "r": 163,
+  "c": 209,
+  "bk": 3131,
+  "q": 41,
+  "x": "while i'm quite bullish on formal methods, i think it's worth tempering expectations and doing your own research on it (disclaimer: i am not an expert in it). it cannot guarantee your code is bug free, only that it matches the spec under certain assumptions, and the specs come from what people want, not math. as long as we build software for humans, nothing can prove that your spec is right, only you can judge.\n\ni created the /statechart skill in pstack primarily because it helps make the state machines implicit in your code more obvious and legible to you, so you can shrink the review surface and review the work at a higher level: does it actually match your intent and goal? i used this skill a ton while building my game http://tibo.dog, below you can see the statechart for story mode where i was able to find many bugs with it. \n\nin that sense, i think model checking (eg TLA+ with TLC) is quite useful for understanding and checking properties of your system e2e, and you don't have to write tons of new verification code for it. the spec isn't your actual code so there's always a risk of drift, but so far i've had good experiences finding actual bugs with it. i tend to pair it with empirical verification (running the code) also to confirm it's real \n\nother types of formal verification like proving theorems (eg Lean, Dafny), bounded model checking (eg CBMC, Kani) etc have their own tradeoffs. proofs cover every possible input, but only for the properties specified, and it takes a lot more code/work. bounded model checking can run on your actual code, which avoids drift, but it only checks up to a certain number of steps, so it's better at finding bugs than proving there aren't any\n\nso i think in the near-medium term you'll still need to layer your codebase: constraints and guardrails (types, lint rules, api design, refactoring), empirical verification (tests, evals, real usage), and formal verification for the parts that really need it. none of these catch everything on their own, but layered  together, they catch a lot more and shrink what's left for you to review\n\nbut also maybe in the limit, the bitter lesson will prevail and flawless code will just be printed out perfectly every time with no bugs. even in that scenario, /statechart still seems very helpful in confirming that the agent understood your intent correctly. give it a try if you haven't already! \n\nhttps://github.com/cursor/plugins/tree/main/pstack/skills/statechart",
+  "ur": [
+   [
+    "tibo.dog",
+    "http://tibo.dog"
+   ],
+   [
+    "github.com/cursor/plugins…",
+    "https://github.com/cursor/plugins/tree/main/pstack/skills/statechart"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2118613050462728659",
+  "u": "poteto",
+  "t": "2026-11-06T07:54:47.000Z",
+  "l": 8189,
+  "v": 533002,
+  "r": 593,
+  "c": 441,
+  "bk": 5213,
+  "q": 185,
+  "x": "hot take: you don't need a software factory, and i don't love the term. it's just marketing\n\nall you need is good software engineering and investing your tokens in the right places. the more deterministic the better (and token efficient)  https://twitter.com/i/status/2118604739428426223",
+  "ur": [
+   [
+    "https://twitter.com/i/status/2118604739428426223",
+    "https://twitter.com/i/status/2118604739428426223"
+   ]
+  ],
+  "md": [
+   [
+    "媒体（图片/视频）在 X 上查看",
+    "https://twitter.com/poteto/status/2118613050462728659/photo/1"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2118604739428426223"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2119313621188849806",
+  "u": "poteto",
+  "t": "2026-11-08T06:18:36.000Z",
+  "l": 1406,
+  "v": 167497,
+  "r": 67,
+  "c": 157,
+  "bk": 674,
+  "q": 41,
+  "x": "i asked grok bot to make a video about how the music in http://tibo.dog was made! i started by clumsily describing something i wanted (i have 0 experience making music): gameboyish music, seamlessly transitioning between variations of a main melody like another game i had played (genshin)\n\none prompt i tried that helped me communicate my goal better was telling bot \"i lack the vocabulary to describe what i want\" and using the /sharpen skill from pstack. then the /in-your-own-words skill helped me confirm whether or not it understood what i was trying to say\n\ni also used this same trick when making this video, so my agent produced a storyboard and animatic before working on the full thing\n\nknowing the right words is very powerful",
+  "ur": [
+   [
+    "tibo.dog",
+    "http://tibo.dog"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2119521036660314339",
+  "u": "poteto",
+  "t": "2026-11-08T20:02:48.000Z",
+  "l": 4972,
+  "v": 325919,
+  "r": 221,
+  "c": 171,
+  "bk": 7061,
+  "q": 33,
+  "x": "try this next “use /create-formal-verification-skill to model these state machines, one skill per subsystem. and use /statechart to visualize my most important user flows”\n\nboth skills are in pstack\n\nhttps://t.co/SxilBe4Diu https://t.co/4arc9DYbjl",
+  "rf": [
+   [
+    "quoted",
+    "2116552016218710389"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2119824409087348984",
+  "u": "poteto",
+  "t": "2026-11-09T16:08:18.000Z",
+  "l": 10231,
+  "v": 495582,
+  "r": 672,
+  "c": 538,
+  "bk": 1395,
+  "q": 189,
+  "x": "we are entering a renaissance in programming language and runtime research, and a golden age of software testing and verification\n\nit’s time to rewrite all software",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2119841446308221152",
+  "u": "poteto",
+  "t": "2026-11-09T17:16:00.000Z",
+  "l": 2011,
+  "v": 200104,
+  "r": 99,
+  "c": 133,
+  "bk": 507,
+  "q": 19,
+  "x": "excited to be speaking at @aiDotEngineer this wednesday at 10:10am PT!\n\ni will be talking about how the grok @bot team shipped 11,000 PRs last month without compromising on code quality\n\nhope to see you there: https://t.co/ChMpIyyDLl https://t.co/EK2Z8Dm9Kx https://t.co/EGZJ0j6s8u",
+  "rf": [
+   [
+    "quoted",
+    "2112276851355693315"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2119875790485741964",
+  "u": "poteto",
+  "t": "2026-11-09T19:32:28.000Z",
+  "l": 3633,
+  "v": 190639,
+  "r": 82,
+  "c": 381,
+  "bk": 61,
+  "q": 43,
+  "x": "reset rolling out! https://t.co/9qREQgV1wm",
+  "rf": [
+   [
+    "quoted",
+    "2119871982946971659"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120225063060513064",
+  "u": "poteto",
+  "t": "2026-11-10T18:40:21.000Z",
+  "l": 4491,
+  "v": 255054,
+  "r": 51,
+  "c": 434,
+  "bk": 65,
+  "q": 42,
+  "x": "poteto",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120232138603975020",
+  "u": "poteto",
+  "t": "2026-11-10T19:08:28.000Z",
+  "l": 3388,
+  "v": 245589,
+  "r": 84,
+  "c": 130,
+  "bk": 217,
+  "q": 13,
+  "x": "it's quite a good model, give it a try! https://t.co/lKhJwrqfZu",
+  "rf": [
+   [
+    "quoted",
+    "2120193584670580857"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120313779691168082",
+  "u": "poteto",
+  "t": "2026-11-11T00:32:53.000Z",
+  "l": 2327,
+  "v": 220540,
+  "r": 94,
+  "c": 192,
+  "bk": 782,
+  "q": 21,
+  "x": "multiplayer is here\n\nps did you know grok bot can make and manage projects for you? just ask it to! https://t.co/LnmpdV05rG",
+  "rf": [
+   [
+    "quoted",
+    "2120295553309565139"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120576177169637429",
+  "u": "poteto",
+  "t": "2026-11-11T17:55:33.000Z",
+  "l": 3333,
+  "v": 231803,
+  "r": 38,
+  "c": 164,
+  "bk": 146,
+  "q": 16,
+  "x": "about to crocs mog @alexandr_wang at my AIE talk https://t.co/me4YoqCFLR",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120577296277119129",
+  "u": "poteto",
+  "t": "2026-11-11T18:00:00.000Z",
+  "l": 1218,
+  "v": 246250,
+  "r": 69,
+  "c": 62,
+  "bk": 635,
+  "q": 22,
+  "x": "going live in 10mins!\n\nhttps://t.co/KZsqBEvu7l",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120659959465783553",
+  "u": "poteto",
+  "t": "2026-11-11T23:28:28.000Z",
+  "l": 2846,
+  "v": 167607,
+  "r": 76,
+  "c": 156,
+  "bk": 197,
+  "q": 13,
+  "x": "1.0 https://t.co/vF5BosyIYn",
+  "rf": [
+   [
+    "quoted",
+    "2120582957782200586"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120937105602040110",
+  "u": "poteto",
+  "t": "2026-11-12T17:49:45.000Z",
+  "l": 1461,
+  "v": 182364,
+  "r": 16,
+  "c": 674,
+  "bk": 87,
+  "q": 17,
+  "x": "good morning! what are you working on with grok @bot today?",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2120967515224609057",
+  "u": "poteto",
+  "t": "2026-11-12T19:50:35.000Z",
+  "l": 1313,
+  "v": 132435,
+  "r": 47,
+  "c": 160,
+  "bk": 292,
+  "q": 14,
+  "x": "one of the best ways to get the most out of grok bot is with our many connectors. the more context and tools your bot has, the more helpful it can be to your work and life!\n\ntry asking bot to look at messages from your family and update your calendar for important events\n\nor look at messages from potential clients for your small business and help manage your bookings",
+  "rf": [
+   [
+    "quoted",
+    "2120946968403095906"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2121323671587606654",
+  "u": "poteto",
+  "t": "2026-11-13T19:25:50.000Z",
+  "l": 1179,
+  "v": 117162,
+  "r": 40,
+  "c": 114,
+  "bk": 157,
+  "q": 13,
+  "x": "bring your bot to meetings! \n\nit's a great way to let them gather their own context, making your bots smarter. or if you're about to board your flight without Starlink, your bot can still attend on your behalf and take notes\n\nto get started, just ask your bot! https://t.co/NZrG52bOTH",
+  "rf": [
+   [
+    "quoted",
+    "2121320089920430181"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2121417335055831368",
+  "u": "poteto",
+  "t": "2026-11-14T01:38:01.000Z",
+  "l": 9929,
+  "v": 405764,
+  "r": 762,
+  "c": 210,
+  "bk": 6821,
+  "q": 104,
+  "x": "i learnt this lesson this year. it's helped me follow through on my ideas and not get stuck overthinking it\n\ndon't ask if you should do the thing. do it, then come back with a demo or something tangible\n\nyou can just do things https://t.co/u8HmafK1SB",
+  "rf": [
+   [
+    "quoted",
+    "2121327276805525905"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2121439814277062685",
+  "u": "poteto",
+  "t": "2026-11-14T03:07:20.000Z",
+  "l": 1230,
+  "v": 172343,
+  "r": 39,
+  "c": 52,
+  "bk": 357,
+  "q": 8,
+  "x": "come hang out with us! https://t.co/l0QbluYVhK",
+  "rf": [
+   [
+    "quoted",
+    "2121439659179848108"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2121646643124809848",
+  "u": "poteto",
+  "t": "2026-11-14T16:49:12.000Z",
+  "l": 5372,
+  "v": 401376,
+  "r": 270,
+  "c": 352,
+  "bk": 1886,
+  "q": 157,
+  "x": "quick fixes considered harmful: you might be making your agents write worse code when you ask for the smallest or quickest possible change\n\nwhat seems like a harmless bandaid may lead to that pattern being copied by the next agent. before you know it that pattern has spread everywhere\n\nwe used to write bandaid fixes by hand because we rarely had the time to do the right thing. agents change this calculus. sometimes you want it to fix the root cause instead even if it’s more invasive",
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2121673563489140863",
+  "u": "poteto",
+  "t": "2026-11-14T18:36:10.000Z",
+  "l": 13258,
+  "v": 4257156,
+  "r": 1190,
+  "c": 552,
+  "bk": 11619,
+  "q": 342,
+  "x": "my AIE talk is up! come hear how the grok @bot team ships so quickly without compromise on quality\n\nhttps://youtu.be/O_zcc6Xl12g",
+  "ur": [
+   [
+    "https://youtu.be/O_zcc6Xl12g",
+    "https://youtu.be/O_zcc6Xl12g"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "cg": 1,
+  "m": "2026-11",
+  "a": 1,
+  "s": "土豆姐 AIE 演讲上线：Grok @Bot 团队如何在不牺牲质量的前提下极速交付。",
+  "se": "poteto's AIE talk is live: how the Grok @Bot team ships extremely fast without sacrificing quality."
+ },
+ {
+  "i": "2122067662373269960",
+  "u": "poteto",
+  "t": "2026-11-15T20:42:11.000Z",
+  "l": 2474,
+  "v": 256943,
+  "r": 64,
+  "c": 197,
+  "bk": 514,
+  "q": 12,
+  "x": "interesting how well this post aged\n\nwhat are your predictions 1 year from now? https://t.co/WrU1i18HcX",
+  "rf": [
+   [
+    "quoted",
+    "1984403065571848511"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2122466044715642995",
+  "u": "poteto",
+  "t": "2026-11-16T23:05:13.000Z",
+  "l": 3179,
+  "v": 214321,
+  "r": 59,
+  "c": 157,
+  "bk": 180,
+  "q": 15,
+  "x": "the thrill of starting a new compiler project is absurd",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2122774297840398639",
+  "u": "poteto",
+  "t": "2026-11-17T19:30:06.000Z",
+  "l": 1775,
+  "v": 146552,
+  "r": 80,
+  "c": 144,
+  "bk": 649,
+  "q": 18,
+  "x": "grok @bot is both a great teammate and also a personal assistant! the more context you give it through connectors, the more powerful and capable it becomes\n\ntry giving bot your most ambitious tasks. ask it to help you save money, help you find new customers/clients, and handle your workflows from end to end. you will find that bot will pay for itself many times over\n\nthe best way to do this is to use voice dictation and just talk for 10 minutes telling it everything it needs to know about your workflows. walk bot through it like you would if you hired someone, and you’re onboarding them\n\njust before you send the message, ask it to restate it back to you in its own words to confirm it got what you said right. \n\nif there are specific tools/apps you use, mention that in your monologue, and bot will ask to connect to them. you can also ask bot to save its own skills so it can repeat your workflows exactly how you like it!",
+  "rf": [
+   [
+    "quoted",
+    "2122637866329366530"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2123090924406505846",
+  "u": "poteto",
+  "t": "2026-11-18T16:28:16.000Z",
+  "l": 7171,
+  "v": 248482,
+  "r": 106,
+  "c": 248,
+  "bk": 127,
+  "q": 19,
+  "x": "my first cybercab ride! so cool https://t.co/IzDl7iCBQU",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2123159537016533493",
+  "u": "poteto",
+  "t": "2026-11-18T21:00:54.000Z",
+  "l": 19880,
+  "v": 3636561,
+  "r": 2186,
+  "c": 1430,
+  "bk": 37588,
+  "q": 704,
+  "x": "I think a lot of people aren't using Grok Bot to its full potential, because knowing how to automate things is actually quite a difficult skill to learn. I wrote this post to break down how I approach automating anything with Grok Bot! https://x.com/i/article/2122921713864171520",
+  "ur": [
+   [
+    "https://x.com/i/article/2122921713864171520",
+    "https://x.com/i/article/2122921713864171520"
+   ]
+  ],
+  "ar": "Automate Anything with Grok Bot",
+  "mu": "2026-12-10",
+  "g": [
+   "编程/Agent"
+  ],
+  "cg": 1,
+  "m": "2026-11",
+  "a": 1,
+  "s": "土豆姐：很多人没用满 Grok Bot，因为“知道如何自动化”本身就是很难的技能——分享自动化思路。",
+  "se": "Lauren Tan: many people under-use Grok Bot because \"knowing what to automate\" is itself a hard skill — she shares ideas for automation."
+ },
+ {
+  "i": "2123824683862855898",
+  "u": "poteto",
+  "t": "2026-11-20T17:03:58.000Z",
+  "l": 3966,
+  "v": 481217,
+  "r": 238,
+  "c": 249,
+  "bk": 1423,
+  "q": 40,
+  "x": "small updates in pstack v0.15.46\n\n• lots of pruning, skills are now much shorter\n• gemini 4 neon is added as a panel reviewer \n\nit's autoupdated for grok bot / cursor users! if you want to change any of the model routing, just run /setup-pstack again\n\nhttps://x.ai/bot/plugin/9717366",
+  "ur": [
+   [
+    "x.ai/bot/plugin/971…",
+    "https://x.ai/bot/plugin/9717366"
+   ]
+  ],
+  "g": [
+   "模型发布",
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2123898792487576021",
+  "u": "poteto",
+  "t": "2026-11-20T21:58:26.000Z",
+  "l": 3273,
+  "v": 289987,
+  "r": 133,
+  "c": 118,
+  "bk": 3535,
+  "q": 20,
+  "x": "give /no-comments from pstack a try! or better yet, ask your agent to turn it into a lint rule\n\nhttps://t.co/jWyuhe2xUs https://t.co/M512If78TC",
+  "rf": [
+   [
+    "quoted",
+    "2123798388227403983"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2123907614551810372",
+  "u": "poteto",
+  "t": "2026-11-20T22:33:30.000Z",
+  "l": 4444,
+  "v": 200517,
+  "r": 170,
+  "c": 212,
+  "bk": 317,
+  "q": 47,
+  "x": "imagine orchestrating all of your grok bots with just your mind https://t.co/L43rG0Xs7m",
+  "rf": [
+   [
+    "quoted",
+    "2123890949029818800"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2123972719272452221",
+  "u": "poteto",
+  "t": "2026-11-21T02:52:12.000Z",
+  "l": 1320,
+  "v": 100576,
+  "r": 32,
+  "c": 40,
+  "bk": 71,
+  "q": 4,
+  "x": "see you in vice city https://t.co/iCipbft75Y",
+  "rf": [
+   [
+    "quoted",
+    "2123970859362611496"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2124525170891411861",
+  "u": "poteto",
+  "t": "2026-11-22T15:27:27.000Z",
+  "l": 0,
+  "v": 4350,
+  "r": 93,
+  "c": 0,
+  "bk": 0,
+  "q": 0,
+  "x": "RT @RayFernando1337: Sharing my pstack NSWF prompt. Your repo will never be the same...in a good way of course:\n\nUse /poteto-mode on this r…",
+  "rf": [
+   [
+    "retweeted",
+    "2124222002076733869"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-08",
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2124525336994177412",
+  "u": "poteto",
+  "t": "2026-11-22T15:28:06.000Z",
+  "l": 3179,
+  "v": 245686,
+  "r": 72,
+  "c": 108,
+  "bk": 2102,
+  "q": 10,
+  "x": "it’s a good day to do some gardening of your codebase! https://t.co/u0Sg9iOHRQ",
+  "rf": [
+   [
+    "quoted",
+    "2124222002076733869"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2125029185379008573",
+  "u": "poteto",
+  "t": "2026-11-24T00:50:13.000Z",
+  "l": 5159,
+  "v": 383921,
+  "r": 292,
+  "c": 365,
+  "bk": 4591,
+  "q": 66,
+  "x": "you can only prompt what you can imagine\n\ntry the new /reframe skill in pstack - for when you know what you want but are struggling to communicate it. works great with /sharpen! \n\nhttps://t.co/lOpojdZtT2",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2125041148423229570",
+  "u": "poteto",
+  "t": "2026-11-24T01:37:45.000Z",
+  "l": 3160,
+  "v": 158870,
+  "r": 114,
+  "c": 159,
+  "bk": 156,
+  "q": 19,
+  "x": "life before grok @bot https://t.co/azUXGVSRlD",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2125340394938593344",
+  "u": "poteto",
+  "t": "2026-11-24T21:26:51.000Z",
+  "l": 18063,
+  "v": 1021283,
+  "r": 504,
+  "c": 736,
+  "bk": 1593,
+  "q": 286,
+  "x": "never thought i'd say this but i am now daily driving gemini neon in cursor\n\nit's a good model",
+  "mu": "2026-12-10",
+  "g": [
+   "编程/Agent"
+  ],
+  "cg": 1,
+  "m": "2026-11",
+  "a": 1,
+  "s": "土豆姐：没想到我会说这话——我现在在 Cursor 里日常主力用 Gemini Neon。",
+  "se": "poteto: never thought I'd say this — Gemini Neon is now my daily driver in Cursor."
+ },
+ {
+  "i": "2125647237690843206",
+  "u": "poteto",
+  "t": "2026-11-25T17:46:08.000Z",
+  "l": 2575,
+  "v": 145316,
+  "r": 75,
+  "c": 209,
+  "bk": 135,
+  "q": 17,
+  "x": "we do love working on grok bot, but cursor isn't going anywhere! lots of improvements are coming to both, our teams are cooking https://t.co/NtShypIlzH",
+  "rf": [
+   [
+    "quoted",
+    "2125573751899361615"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2125657724126138682",
+  "u": "poteto",
+  "t": "2026-11-25T18:27:48.000Z",
+  "l": 2091,
+  "v": 189610,
+  "r": 107,
+  "c": 78,
+  "bk": 1881,
+  "q": 10,
+  "x": "this is a great read! it really comes down to periodically resurfacing and thinking about the bottlenecks or limiting step in your coding workflow where human review is still required, and then putting in the work to let the agent (or code) drive it",
+  "ur": [
+   [
+    "引用/相关帖子",
+    "https://twitter.com/i/status/2124590238031094043"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2124590238031094043"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2125729358698741853",
+  "u": "poteto",
+  "t": "2026-11-25T23:12:27.000Z",
+  "l": 1637,
+  "v": 108856,
+  "r": 46,
+  "c": 118,
+  "bk": 91,
+  "q": 5,
+  "x": "happy holidays from the grok bot team! https://t.co/K6LiZe140v",
+  "rf": [
+   [
+    "quoted",
+    "2125711676003766718"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2126120091318366369",
+  "u": "poteto",
+  "t": "2026-11-27T01:05:05.000Z",
+  "l": 5514,
+  "v": 190978,
+  "r": 79,
+  "c": 246,
+  "bk": 82,
+  "q": 5,
+  "x": "happy thanksgiving all who celebrate!\n\nmay your day be filled with gratitude, turkey, and mashed potetos",
+  "g": [
+   "其他"
+  ],
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2126380197440344356",
+  "u": "poteto",
+  "t": "2026-11-27T18:18:39.000Z",
+  "l": 1281,
+  "v": 133352,
+  "r": 50,
+  "c": 106,
+  "bk": 215,
+  "q": 1,
+  "x": "give grok bot a try! https://t.co/hXwYQPOXNy",
+  "rf": [
+   [
+    "quoted",
+    "2126331346180276262"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-08",
+  "m": "2026-11",
+  "a": 1,
+  "st": "auto-2126331346180276262"
+ },
+ {
+  "i": "2126730970221236375",
+  "u": "poteto",
+  "t": "2026-11-28T17:32:30.000Z",
+  "l": 2734,
+  "v": 286921,
+  "r": 32,
+  "c": 214,
+  "bk": 61,
+  "q": 11,
+  "x": "woah earthquake",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-09",
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2126754224843473374",
+  "u": "poteto",
+  "t": "2026-11-28T19:04:55.000Z",
+  "l": 39783,
+  "v": 5081418,
+  "r": 2461,
+  "c": 1186,
+  "bk": 38754,
+  "q": 998,
+  "x": "your prompts should feel a little delusional\n\n• make this 100x faster\n• delete half the codebase without breaking anything\n• turn every bug we've ever fixed into a property test\n• find all implicit invariants, formally prove them or find counterexamples",
+  "mu": "2026-12-10",
+  "g": [
+   "Vibe Coding"
+  ],
+  "cg": 1,
+  "m": "2026-11",
+  "a": 1,
+  "s": "土豆姐（poteto）：你的提示词应该“有点妄想”——“让它快 100 倍”“删掉一半代码且不出错”“把每个历史 bug 变成测试”……",
+  "se": "Lauren Tan (poteto): your prompts should be \"a little delusional\" — \"make it 100x faster\", \"delete half the code without breaking anything\", \"turn every past bug into a test\"…",
+  "st": "auto-2126754224843473374"
+ },
+ {
+  "i": "2127183911050690606",
+  "u": "poteto",
+  "t": "2026-11-29T23:32:20.000Z",
+  "l": 9330,
+  "v": 477618,
+  "r": 344,
+  "c": 327,
+  "bk": 6098,
+  "q": 114,
+  "x": "it’s kind of a cheat code to sprinkle in “empirical(ly)” into your prompts\n\n• be empirical\n• prove empirically",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-11",
+  "a": 1
+ },
+ {
+  "i": "2127474814063645003",
+  "u": "poteto",
+  "t": "2026-11-30T18:48:16.000Z",
+  "l": 11116,
+  "v": 594165,
+  "r": 497,
+  "c": 473,
+  "bk": 2440,
+  "q": 150,
+  "x": "we rewrote cursor from scratch! @paulr_co had the crazy idea to do this and quickly spun up a swarm of agents in Projects to singlehandedly build a proof of concept a few months ago.\n\nit reuses the same client framework grok bot is built on (dune), so agents were able to make quick work of rewriting it all on top of great agent foundations. it took roughly 6 weeks from inception to full parity, with the rest of the team jumping in via multiplayer Projects to get to parity and a high degree of polish.\n\nonce the team saw how high fidelity and performant the rewrite was, it was clear we needed to ship this. \n\nhuge congrats to the grok @build team!",
+  "rf": [
+   [
+    "quoted",
+    "2127470300136964424"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2127470300136964424"
+ },
+ {
+  "i": "2127525487660683349",
+  "u": "poteto",
+  "t": "2026-11-30T22:09:38.000Z",
+  "l": 7655,
+  "v": 379296,
+  "r": 434,
+  "c": 192,
+  "bk": 8545,
+  "q": 66,
+  "x": "you can learn a lot about managing agents by reading High Output Management https://twitter.com/i/status/2127506882172731486",
+  "ur": [
+   [
+    "https://twitter.com/i/status/2127506882172731486",
+    "https://twitter.com/i/status/2127506882172731486"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2127506882172731486"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "s": "土豆姐（poteto）：认为读《High Output Management》能学到很多管理智能体的方法（观点）。",
+  "se": "poteto: says you can learn a lot about managing agents by reading High Output Management (opinion)."
+ },
+ {
+  "i": "2127626859857002670",
+  "u": "poteto",
+  "t": "2026-12-01T04:52:27.000Z",
+  "l": 1910,
+  "v": 159891,
+  "r": 68,
+  "c": 113,
+  "bk": 299,
+  "q": 21,
+  "x": "some incredible stats from the grok @build team’s rewrite. it was almost all done with a single multiplayer project with ~30 people collaborating! https://t.co/teXFasdm0m",
+  "rf": [
+   [
+    "quoted",
+    "2127618643630706848"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2127470300136964424"
+ },
+ {
+  "i": "2127826975704088770",
+  "u": "poteto",
+  "t": "2026-12-01T18:07:38.000Z",
+  "l": 3655,
+  "v": 252194,
+  "r": 153,
+  "c": 391,
+  "bk": 1482,
+  "q": 34,
+  "x": "grok @bot gets more efficient! ask your bot to convert your routines to event based ones so it only wakes when it needs to! https://t.co/lQzBGkSetY",
+  "rf": [
+   [
+    "quoted",
+    "2127825509849743636"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2127825509849743636"
+ },
+ {
+  "i": "2127838730383663115",
+  "u": "poteto",
+  "t": "2026-12-01T18:54:21.000Z",
+  "l": 1365,
+  "v": 132096,
+  "r": 36,
+  "c": 68,
+  "bk": 129,
+  "q": 3,
+  "x": "this response time is incredible https://t.co/7mCwDnJIPt",
+  "rf": [
+   [
+    "quoted",
+    "2127833017532010541"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2127878696308822509",
+  "u": "poteto",
+  "t": "2026-12-01T21:33:09.000Z",
+  "l": 2718,
+  "v": 197524,
+  "r": 89,
+  "c": 94,
+  "bk": 368,
+  "q": 19,
+  "x": "gta 6's (game of the century btw) incredibly rich world is proof that there is no substitute for giving a damn and sweating the details\n\nespecially in a world where anyone can build https://t.co/bEI362ftiz",
+  "rf": [
+   [
+    "quoted",
+    "1831831478155858247"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128208354845581697",
+  "u": "poteto",
+  "t": "2026-12-02T19:23:06.000Z",
+  "l": 1889,
+  "v": 147142,
+  "r": 68,
+  "c": 139,
+  "bk": 439,
+  "q": 22,
+  "x": "you can run your entire business with grok @bot https://t.co/nnoJvbxXT3",
+  "rf": [
+   [
+    "quoted",
+    "2128207130079658268"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2127787607367340378"
+ },
+ {
+  "i": "2128224903812006072",
+  "u": "poteto",
+  "t": "2026-12-02T20:28:52.000Z",
+  "l": 14661,
+  "v": 1512890,
+  "r": 802,
+  "c": 466,
+  "bk": 15435,
+  "q": 268,
+  "x": "learn new words. you can only ask for what you can imagine\n\n• coyote time\n• hitstop\n• impact frame\n• perceived latency\n• optimistic UI\n• graceful degradation\n• progressive disclosure\n• information scent\n• liveness\n• deadlock freedom\n• linearizability\n• vacuously true",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128227297828421937",
+  "u": "poteto",
+  "t": "2026-12-02T20:38:23.000Z",
+  "l": 986,
+  "v": 159331,
+  "r": 47,
+  "c": 34,
+  "bk": 1286,
+  "q": 4,
+  "x": "try pstack's /reframe to help you learn and use these words!\n\nhttps://t.co/QaYQ8eFj46",
+  "rf": [
+   [
+    "replied_to",
+    "2128224903812006072"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128278191341203879",
+  "u": "poteto",
+  "t": "2026-12-03T00:00:36.000Z",
+  "l": 4918,
+  "v": 364750,
+  "r": 93,
+  "c": 202,
+  "bk": 268,
+  "q": 26,
+  "x": "thanks @thsottiaux https://t.co/h5CGKZwIpN",
+  "rf": [
+   [
+    "quoted",
+    "2128274521883054094"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128322135949205636",
+  "u": "poteto",
+  "t": "2026-12-03T02:55:14.000Z",
+  "l": 4410,
+  "v": 399565,
+  "r": 120,
+  "c": 384,
+  "bk": 872,
+  "q": 255,
+  "x": "my github wrapped 2026\n\nhttps://t.co/lpXZ3zNIqt https://t.co/4l8Xizt51H",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128593148456898836",
+  "u": "poteto",
+  "t": "2026-12-03T20:52:08.000Z",
+  "l": 8954,
+  "v": 1081431,
+  "r": 413,
+  "c": 373,
+  "bk": 8462,
+  "q": 168,
+  "x": "increasingly feel like most if not all of the unstructured text you have in your codebase is a liability\n\nif you're being disciplined about it you should run evals. you may be surprised to see that it can hurt model performance\n\nmuch better to make it obvious in code so no text is needed",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2128661464835854829"
+ },
+ {
+  "i": "2128595523787431957",
+  "u": "poteto",
+  "t": "2026-12-03T21:01:34.000Z",
+  "l": 23461,
+  "v": 3002597,
+  "r": 2025,
+  "c": 589,
+  "bk": 59136,
+  "q": 479,
+  "x": "here's a prompt you can try\n\nAudit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code, types, lints, and tests. Then prove empirically what text actually earns its context window.\n\n1. Inventory: list every doc, rule, and skill file, its byte size, and classify each claim into:\n   - Restates code or types (delete)\n   - Mechanically enforceable (convert into a linter, compiler check, typed API, or test, then delete the prose)\n   - Irreducible judgment call (candidate to keep, only if concise)\n\n2. Prune and enforce: move enforceable rules into CI/lints/tests first, delete the dead prose, and shrink root instructions to only what automated checks cannot catch.\n\n3. Run a blinded ablation eval before keeping any remaining instructions/skills:\n   - Pick 1 to 2 representative real tasks from this repo with an objective rubric and stress tests.\n   - Pre-register a prune rule before running (for example: drop the larger text set unless its median beats the smaller set by at least 2 points).\n   - Run 3 fresh isolated replicates per condition on clean commits that differ ONLY in the text under test:\n     - A: full current instructions/skills\n     - B: domain-only instructions\n     - C: minimal root instructions only (0 skills/extra docs)\n   - Audit transcripts for leaks (verify which files were actually opened vs just sitting in the system prompt).\n   - Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model + automated probe tests.\n\n4. Report the scorecard, which docs/skills were never opened, where extra text hurt or helped, and delete everything that fails the pre-registered prune rule. Turn any recurring failure modes into tests or lints, not new prose.",
+  "rf": [
+   [
+    "replied_to",
+    "2128593148456898836"
+   ]
+  ],
+  "mu": "2026-12-10",
+  "g": [
+   "Vibe Coding",
+   "编程/Agent"
+  ],
+  "cg": 1,
+  "m": "2026-12",
+  "a": 1,
+  "s": "土豆姐给出可直接用的提示词：审计仓库里所有面向 Agent 的非结构化文本（AGENTS.md、skills、规则、架构文档），尽量改写成可执行的代码、类型、lint 和测试。",
+  "se": "poteto shares a ready-to-use prompt: audit all agent-facing unstructured text in the repo (AGENTS.md, skills, rules, architecture docs) and rewrite as much as possible into executable code, types, lint rules and tests."
+ },
+ {
+  "i": "2128726142148628828",
+  "u": "poteto",
+  "t": "2026-12-04T05:40:36.000Z",
+  "l": 2247,
+  "v": 201194,
+  "r": 84,
+  "c": 42,
+  "bk": 1190,
+  "q": 7,
+  "x": "this was a ton of fun! https://t.co/8T6WFgy8PQ",
+  "rf": [
+   [
+    "quoted",
+    "2128724609763877013"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128929963403247774",
+  "u": "poteto",
+  "t": "2026-12-04T19:10:31.000Z",
+  "l": 2345,
+  "v": 177089,
+  "r": 57,
+  "c": 304,
+  "bk": 266,
+  "q": 10,
+  "x": "keep the feedback coming! https://t.co/66jMBN2E6j",
+  "rf": [
+   [
+    "quoted",
+    "2128928386970255681"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2128970564102709632",
+  "u": "poteto",
+  "t": "2026-12-04T21:51:51.000Z",
+  "l": 2010,
+  "v": 215028,
+  "r": 72,
+  "c": 153,
+  "bk": 230,
+  "q": 10,
+  "x": "track your health with grok @bot! https://t.co/6oVgDmevNt",
+  "rf": [
+   [
+    "quoted",
+    "2128962106926243931"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2128962106926243931"
+ },
+ {
+  "i": "2129302748898484386",
+  "u": "poteto",
+  "t": "2026-12-05T19:51:50.000Z",
+  "l": 6722,
+  "v": 521928,
+  "r": 357,
+  "c": 474,
+  "bk": 7179,
+  "q": 121,
+  "x": "it's a good day to do some gardening of your code! introducing my new @bot samwise\n\nhe'll set you up with a regular routine to make your codebase more deterministic, verifiable, and token efficient for agents, and uses pstack under the hood\n\nhttps://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
+  "ur": [
+   [
+    "x.ai/bot/XVhPCRTLUK…",
+    "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "产品"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "s": "土豆姐（poteto）：推出新的 Grok Bot “samwise”，定期运行例程，让代码库对智能体更确定、更可验证、更省 token，底层使用 pstack。",
+  "se": "poteto: introduces a new Grok Bot, “samwise”, which sets up a regular routine to make a codebase more deterministic, verifiable and token-efficient for agents, using pstack under the hood."
+ },
+ {
+  "i": "2129382835240710394",
+  "u": "poteto",
+  "t": "2026-12-06T01:10:04.000Z",
+  "l": 4633,
+  "v": 553356,
+  "r": 259,
+  "c": 196,
+  "bk": 2120,
+  "q": 90,
+  "x": "centralized software factories are planned economies\n\nbet on individual excellence instead https://t.co/iVYzM59aNz",
+  "rf": [
+   [
+    "quoted",
+    "2121673563489140863"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2129499522242146793",
+  "u": "poteto",
+  "t": "2026-12-06T08:53:44.000Z",
+  "l": 8969,
+  "v": 511757,
+  "r": 428,
+  "c": 125,
+  "bk": 10064,
+  "q": 10,
+  "x": "this is a really nice skill! https://t.co/aKRYgrnU2A",
+  "rf": [
+   [
+    "quoted",
+    "2128766346716500384"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2130034239722971458",
+  "u": "poteto",
+  "t": "2026-12-07T20:18:31.000Z",
+  "l": 2167,
+  "v": 173159,
+  "r": 111,
+  "c": 189,
+  "bk": 1102,
+  "q": 32,
+  "x": "multiplayer agents are one of the best features in both grok @bot and @build! \n\nfun fact: we rewrote all of cursor and made it 3-10x faster across multiple metrics in a single multiplayer project, with 28 people in a single chat over 69 days\n\nit's a huge unlock because it solves the communication overhead that you get from the mythical man month problem. with your whole team collaborating together where the work gets done, it's immediately obvious what's done and what needs to happen next. standups and planning meetings are a thing of the past! not to mention that building stuff together is a ton of fun\n\nteam bots in grok @bot are also an incredible way of sharing your expertise with your whole team. i regularly use bots others have made, all the way from data bots to GTM bots setup by experts in their domain. it lets my bots get high quality context for themselves and makes me so much more effective in my work\n\ngive it a try today!",
+  "rf": [
+   [
+    "quoted",
+    "2130018821020987417"
+   ]
+  ],
+  "g": [
+   "编程/Agent"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "st": "auto-2130018821020987417"
+ },
+ {
+  "i": "2130046873268334977",
+  "u": "poteto",
+  "t": "2026-12-07T21:08:43.000Z",
+  "l": 14846,
+  "v": 2734267,
+  "r": 1206,
+  "c": 478,
+  "bk": 26560,
+  "q": 317,
+  "x": "here's the last thing i'll say about \"software factory\" - a term that has been so semantically diffused to become a meaningless weasel word. i really hope that this term dies off soon. it was perhaps useful a couple of months ago, but these days i think it's worth being more concrete and to talk about concrete techniques you can use to actually improve outcomes with agents. \n\nhere's a big (not exhaustive) list of things i extracted from my AIE talk you can ask your agents to research for you and explain. the best part is that you as a software engineer can upgrade your craft and learn about these things and implement it yourself in your codebase. \n\nmost of these techniques push agent judgment into determinism, leading to more predictable results, and much more token efficiency as your codebase governs itself. and it doesn't lock you into any vendor's proprietary products, since it's code you own yourself. \n\nthere is a tiny sliver of things that require agent judgment in the form of rules or skills. these need to be eval-ed so you can rigorously confirm if they actually improve outcomes or not. but you can build an eval suite for this yourself easily with any harness, just ask your agent\n\nthe best \"factories\" are the ones you build and design yourself with your own code! \n\n---\n\n1. Codebase shape (the right thing is the easy thing)\n\n• Type systems, making illegal states unrepresentable, refinement types\n• Refactoring, deep modules, clear module boundaries\n• Codemods for repo-wide changes, done with tools that edit the syntax tree instead of find-and-replace\n• Deleting dead code and legacy APIs so agents can't copy the wrong pattern\n\n2. Static analysis (catches problems before anything runs)\n\n• Type checking, custom lint rules, formatters\n• Architecture and import-boundary checks, dependency rules\n• Dead code and unused-export detection\n\n3. Testing (checks behavior on examples)\n\n• Integration, and end-to-end tests (less unit tests)\n• Snapshot/expect and golden tests\n• Property-based testing, fuzzing\n• Model-based testing, differential testing (comparing two implementations), contract tests\n• Mutation testing, which checks whether your tests would actually catch a bug\n\n4. Formal methods (proves behavior on all inputs)\n\n• Model checking with TLA+\n• Proof assistants like Lean or Coq\n• SMT solvers like Z3, design by contract\n\n5. Runtime (checks what actually happens in production)\n\n• Runtime verification, assertions, invariants\n• Deterministic simulation testing (FoundationDB and Antithesis do this), record and replay\n• Observability and tracing, feature flags, canary releases\n\n6. The feedback loop (what makes all of the above usable by agents)\n\n• CI gates, hermetic and reproducible builds, sandboxed environments\n• Fast test loops, evals\n\n7. Agent judgment\n\n• Rules, skills, prompts, and code review, only for things no tool above can decide\n\nhttps://www.youtube.com/watch?v=O_zcc6Xl12g",
+  "ur": [
+   [
+    "youtube.com/watch?v=O_zcc6…",
+    "https://www.youtube.com/watch?v=O_zcc6Xl12g"
+   ]
+  ],
+  "g": [
+   "编程/Agent",
+   "研究"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1,
+  "s": "土豆姐（poteto）：“软件工厂”已成空洞术语；列出类型系统、静态分析、codemod 等具体技巧，把 Agent 判断变成确定性约束。（观点）",
+  "se": "poteto: \"Software factory\" has become a meaningless term; lists concrete techniques like type systems, static analysis and codemods that turn agent judgment into determinism (opinion).",
+  "st": "auto-2130046873268334977"
+ },
+ {
+  "i": "2130372149483393160",
+  "u": "poteto",
+  "t": "2026-12-08T18:41:15.000Z",
+  "l": 2500,
+  "v": 225914,
+  "r": 168,
+  "c": 220,
+  "bk": 2722,
+  "q": 17,
+  "x": "if you're new to grok @bot or trying it out again after a while, check out my guide for a mental model on how to use it for work!\n\nif you're still finding it difficult, let me know why in the comments",
+  "ur": [
+   [
+    "引用/相关帖子",
+    "https://twitter.com/i/status/2123159537016533493"
+   ]
+  ],
+  "rf": [
+   [
+    "quoted",
+    "2123159537016533493"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2130416612415328414",
+  "u": "poteto",
+  "t": "2026-12-08T21:37:56.000Z",
+  "l": 1816,
+  "v": 379386,
+  "r": 79,
+  "c": 2178,
+  "bk": 170,
+  "q": 91,
+  "x": "help me name my new programming language",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2130563337302004007",
+  "u": "poteto",
+  "t": "2026-12-09T07:20:58.000Z",
+  "l": 9943,
+  "v": 338506,
+  "r": 385,
+  "c": 504,
+  "bk": 1963,
+  "q": 127,
+  "x": "sometimes you just gotta hit em with a \"we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg\"",
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ },
+ {
+  "i": "2130720250438230217",
+  "u": "poteto",
+  "t": "2026-12-09T17:44:29.000Z",
+  "l": 2832,
+  "v": 127785,
+  "r": 99,
+  "c": 153,
+  "bk": 559,
+  "q": 30,
+  "x": "some of the most interesting software and games are gonna be built by people who’ve never coded in their lives but have built up a lot of taste\n\nalso, delusional goals work!",
+  "md": [
+   [
+    "媒体（图片/视频）在 X 上查看",
+    "https://x.com/drahirt/status/2130495484896969158/video/1"
+   ]
+  ],
+  "g": [
+   "其他"
+  ],
+  "mu": "2026-12-10",
+  "m": "2026-12",
+  "a": 1
+ }
+]

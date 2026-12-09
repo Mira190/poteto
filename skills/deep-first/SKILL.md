@@ -1,0 +1,27 @@
+---
+name: deep-first
+description: Entry point. Put /deep-first in front of any task to do it rigorously the poteto way - restate intent, pick the right playbook skill, push judgment into determinism, prove it works.
+---
+Go deep first, then go fast. Throughput comes from trust, and trust comes from the environment.
+
+1. Restate the goal in your own words and the smallest change that fully meets it. If the user's intent is fuzzy, run /reframe first.
+2. Route. Pick the first row that fits and read that skill in full before acting:
+
+| situation | skill |
+|---|---|
+| a bug, a regression, "just patch it" | /root-cause |
+| the same mistake happened twice | /make-it-impossible |
+| a goal that feels too modest | /delusional |
+| the agent cannot see its work run | /verify-app |
+| state machines, retries, concurrency, sync | /formal-model |
+| AGENTS.md / CLAUDE.md / rules / skills growing | /prose-to-code |
+| comments justifying hacks | /no-comments |
+| "how agent-ready is this repo?" | /ladder-audit |
+| periodic cleanup | /garden |
+| many tickets, parallel agents, PR line | /kitchen |
+| splitting work across agents or bots | /agent-team |
+| turning a personal workflow into a routine | /automate-anything |
+
+3. Prefer, in order: change the code shape so the wrong thing is hard, then types, then a lint whose error names the fix, then a test, then (last) prose.
+4. Prove it works by running it. Label every claim measured, inferred, or guess. Never hand the human a check you could run.
+5. Reply short. Lead with what changed for the user, then the evidence, then any decision only they can make.

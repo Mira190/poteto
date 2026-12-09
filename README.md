@@ -1,0 +1,79 @@
+# poteto-distilled
+
+把 Lauren Tan（[@poteto](https://x.com/poteto)，SpaceXSI / Grok Bot 核心团队，pstack 作者）2026-11-09 到 2026-12-09 的全部发言和她提到的视频整理成语料，蒸馏成一套 Claude Code skills，并附上一个可以运行的 harness，其中包括从第一性原理复现的 factory，也就是她所说的 Michelin kitchen。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `corpus/posts-2026-11-09_2026-12-09.md` | 63 条帖子原文，每条附链接、互动数据和被引用的原帖 |
+| `corpus/poteto-posts-all.json` | 归档里她的全部 187 条帖子（2026-09 到 12），原始 JSON |
+| `corpus/videos-and-talks.md` | 演讲、播客和长文的结构与引文。均为二手转录，已逐条标注来源 |
+| `corpus/pstack-notes.md` | pstack v0.15.51（MIT）的结构笔记 |
+| `distill/principles.md` | 14 条方法论，每条附原文引用，并对应到本仓库的实现 |
+| `distill/factory.md` | factory 的第一性原理推导和对应的实现 |
+| `skills/` | 14 个 skill，入口是 `/deep-first` |
+| `agents/` | worker、verifier、comment-weeder 三个子 agent |
+| `harness/` | 可运行的工具，只依赖 Python 3.10+ 标准库 |
+
+## 安装（Claude Code）
+
+```
+/plugin marketplace add Mira190/poteto
+/plugin install poteto-distilled@poteto-distilled
+```
+
+也可以只复制 `skills/*` 到 `~/.claude/skills/`。如果这样做，skill 里的 `${CLAUDE_PLUGIN_ROOT}/harness/...` 要改成你本地 clone 的路径。
+
+## Skills
+
+| skill | 用途 | 来源 |
+|---|---|---|
+| `/deep-first` | 入口：复述目标，路由到合适的 skill，用证据收尾 | pstack 的 poteto-mode 思路 |
+| `/kitchen` | 有验证的并行 PR 流水线（她叫它 Michelin kitchen） | AIE 演讲、9 月演讲、12-07 |
+| `/ladder-audit` | 按七层 determinism ladder 审计仓库，每次往上爬一层 | 12-07 |
+| `/prose-to-code` | 把 agent 文本转成代码，再用盲测消融决定留什么 | 12-03 |
+| `/make-it-impossible` | 把每次纠正变成一个检查，并证明它能抓到历史上的真实错误 | AIE 演讲、11-22 |
+| `/root-cause` | 不做 quick fix，修根因 | 11-14 |
+| `/delusional` | 设定"妄想级"目标，用经验数据推进 | 11-28、11-29、12-09 |
+| `/reframe` | 找到专家词汇，用它重写需求 | 11-24、12-02 |
+| `/verify-app` | 为项目生成 verify skill 和 feature map | 9 月演讲、Pocock 直播 |
+| `/garden` | 定期打理代码库（samwise） | 12-05 |
+| `/formal-model` | 用 TLA+/Lean/Z3 建模，并重放历史 bug | AIE 演讲、10 月 |
+| `/no-comments` | 清理注释，加 ratchet 防止回潮 | 10-13、11-20 |
+| `/agent-team` | 按 High Output Management 的方式管理 agent 团队 | 11-30、Peter Yang 访谈 |
+| `/automate-anything` | 把工作流变成 routine | 11-18 长文 |
+
+## Harness
+
+```bash
+python3 harness/ladder.py <repo>                 # 七层 determinism ladder 评分，只依据文件证据
+python3 harness/prose_inventory.py <repo> --claims
+python3 harness/ablation.py init > ablation.json # 然后依次运行 run / grade / report
+python3 harness/comment_ratchet.py check <repo>
+python3 harness/kitchen.py init && python3 harness/kitchen.py run -j 3
+python3 harness/kitchen.py stats
+```
+
+`kitchen.json` 和 `ablation.json` 里的 agent 命令默认是 `claude -p`，可以换成任何 CLI agent。
+
+本仓库自己也遵守同样的规则，CI 运行这几项：ruff、`check_skills.py`（skill 不超过 80 行、引用必须存在）、零注释 ratchet，以及用假 agent 端到端测试 kitchen 和 ablation 两条循环。
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## 来源与可信度
+
+- 帖子：取自 [xnews-opal](https://xnews-opal.vercel.app/#/all) 的公开归档，按作者 poteto 筛选。都是原文，可以通过链接回到 X 核对。
+- 视频：
+  - [AIE CODE "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g)
+  - [9 月 "How I shipped 2,000 PRs"](https://www.youtube.com/watch?v=NjoZoUm85x0)
+  - [Matt Pocock 直播](https://www.youtube.com/watch?v=MN9dGgmLyso)
+  - [YC Lightcone](https://www.youtube.com/watch?v=y1-9yeYLJUo)
+  - [Latent Space](https://www.youtube.com/watch?v=wyM8cSv85hk)
+  - [Grok Bot Q&A](https://www.youtube.com/watch?v=doLKqG8TefU)
+  - [14 Best Bots](https://youtu.be/xZ5TEaleUdg)
+  
+  YouTube 和 X 拦截了直接抓取，所以视频内容来自第三方转录和摘要（poteto.fyi、TeamDay、textpurr、postgrok 等），引文可能有转录误差。
+- pstack：[cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack)，MIT 协议。本仓库的 skill 是参照它的原则重新写的，没有复制原文。想用原版的话，直接装 pstack。

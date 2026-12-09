@@ -1,0 +1,7 @@
+{
+  "name": "poteto-distilled",
+  "owner": { "name": "Mira Wu" },
+  "plugins": [
+    { "name": "poteto-distilled", "source": "./", "description": "Distilled poteto agent-engineering skills plus a runnable kitchen harness." }
+  ]
+}
