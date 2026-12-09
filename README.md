@@ -15,6 +15,7 @@
 | `skills/` | 14 个 skill，入口是 `/deep-first` |
 | `agents/` | worker、verifier、comment-weeder 三个子 agent |
 | `harness/` | 可运行的工具，只依赖 Python 3.10+ 标准库 |
+| `evals/` | `claude plugin eval` 用例和计分卡 |
 
 ## 安装（Claude Code）
 
@@ -53,6 +54,9 @@ python3 harness/ablation.py init > ablation.json # 然后依次运行 run / grad
 python3 harness/comment_ratchet.py check <repo>
 python3 harness/kitchen.py init && python3 harness/kitchen.py run -j 3
 python3 harness/kitchen.py stats
+python3 harness/prove_check.py --check "pytest -q" --fix <sha> --paths src/x.py   # 证明检查能抓住真实的历史 bug
+python3 harness/prove_check.py --check "pytest -q" --inject 'src/x.py::print(1)'  # 或注入一条违规
+python3 harness/delta.py main                                                     # 统计 prose 和注释的增减
 ```
 
 `kitchen.json` 和 `ablation.json` 里的 agent 命令默认是 `claude -p`，可以换成任何 CLI agent。
@@ -62,6 +66,10 @@ python3 harness/kitchen.py stats
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## 效果评估（ablation）
+
+用 Claude Code 官方的 `claude plugin eval`，对比装插件与不装插件的同一批任务，详见 [`evals/SCORECARD.md`](evals/SCORECARD.md)。最近一轮的结果：5 个用例平均分 0.97 对 0.69，**Δ = +0.28**；baseline 常犯的四类错误（保留找借口的注释、只修表面不留回归测试、把规则写进 prose 而不写成检查、不证明检查真的会触发）在装插件后基本消失。还有 9 个 skill 没有 eval 覆盖，在补上用例之前都算未经证明。
 
 ## 来源与可信度
 

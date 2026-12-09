@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Prove a check catches a real past mistake before you trust it.
 
-Builds two throwaway worktrees from HEAD. In the "bug" tree, the given source
-paths are restored to how they were just before the fix commit; everything
-else (including your new lint rule or test) stays at HEAD. The check must fail
-on the bug tree and pass on HEAD.
+Snapshots the working tree (uncommitted and untracked files included) into two
+throwaway worktrees. In the "bug" tree the mistake is reintroduced; everything
+else, including your new lint rule or test, stays as it is now. The check must
+fail on the bug tree and pass on the snapshot.
 
     python3 harness/prove_check.py --check "npm run lint" --fix <sha> --paths src/db.ts
     python3 harness/prove_check.py --check "pytest -q tests/test_x.py" --patch bug.diff
+    python3 harness/prove_check.py --check "pytest -q" --inject 'svc/api.py::print("debug")'
     python3 harness/prove_check.py ... --expect 'use db\\.tx\\(\\)'   # failure output must name the fix
 
 Exit 0 = PROVEN, 1 = NOT PROVEN, 2 = usage or setup error.
@@ -15,6 +16,7 @@ Exit 0 = PROVEN, 1 = NOT PROVEN, 2 = usage or setup error.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -35,13 +37,45 @@ def run_check(cmd: str, cwd: Path, timeout: int) -> tuple[int, str]:
         return 124, "timed out"
 
 
-def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path | None, expect: str | None, timeout: int) -> tuple[bool, list[str]]:
+class SetupError(Exception):
+    pass
+
+
+def snapshot(repo: Path, tmp: Path) -> str:
+    env = {**os.environ, "GIT_INDEX_FILE": str(tmp / "index")}
+    run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=env, text=True, capture_output=True, check=True).stdout.strip()  # noqa: E731
+    run("read-tree", "HEAD")
+    run("add", "-A")
+    tree = run("write-tree")
+    return run("-c", "user.name=prove", "-c", "user.email=prove@localhost", "commit-tree", tree, "-p", "HEAD", "-m", "snapshot")
+
+
+def inject(tree: Path, spec: str) -> str | None:
+    if "::" not in spec:
+        return f"--inject needs PATH::TEXT, got {spec!r}"
+    rel, text = spec.split("::", 1)
+    target = tree / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    existing = target.read_text() if target.exists() else ""
+    target.write_text(existing + ("" if existing.endswith("\n") or not existing else "\n") + text + "\n")
+    return None
+
+
+def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path | None, expect: str | None, timeout: int,
+          injects: list[str] | None = None) -> tuple[bool, list[str]]:
     lines: list[str] = []
     tmp = Path(tempfile.mkdtemp(prefix="prove-"))
     good, bad = tmp / "good", tmp / "bad"
     try:
-        for wt in (good, bad):
-            git("worktree", "add", "--detach", str(wt), "HEAD", cwd=repo)
+        try:
+            base = snapshot(repo, tmp)
+            for wt in (good, bad):
+                git("worktree", "add", "--detach", str(wt), base, cwd=repo)
+        except (subprocess.CalledProcessError, OSError) as e:
+            detail = getattr(e, "stderr", "") or str(e)
+            lines.append(f"cannot build scratch worktrees here ({detail.strip()[:200]}); likely a read-only sandbox.")
+            lines.append("Prove it by hand instead: reintroduce the violation with your edit tool, run the check and show it fail, revert, run it again and show it pass.")
+            raise SetupError("\n".join(lines)) from e
         if fix:
             if not paths:
                 paths = [p for p in git("diff", "--name-only", f"{fix}^", fix, cwd=repo).stdout.splitlines()]
@@ -55,6 +89,11 @@ def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path
             if r.returncode != 0:
                 lines.append(f"patch does not apply to HEAD: {r.stderr.strip()}")
                 return False, lines
+        for spec in injects or []:
+            problem = inject(bad, spec)
+            if problem:
+                lines.append(problem)
+                return False, lines
         if not git("status", "--porcelain", cwd=bad).stdout.strip():
             lines.append("bug tree is identical to HEAD; nothing was reintroduced")
             return False, lines
@@ -64,7 +103,7 @@ def prove(repo: Path, check: str, fix: str | None, paths: list[str], patch: Path
         passes_on_head = good_rc == 0
         names_fix = expect is None or re.search(expect, bad_out) is not None
         lines.append(f"on reintroduced bug: exit {bad_rc} ({'fails, good' if fails_on_bug else 'PASSES, so it would not have caught it'})")
-        lines.append(f"on HEAD:             exit {good_rc} ({'passes, good' if passes_on_head else 'FAILS on current code'})")
+        lines.append(f"on current tree:     exit {good_rc} ({'passes, good' if passes_on_head else 'FAILS on current code'})")
         if expect is not None:
             lines.append(f"failure names the fix /{expect}/: {'yes' if names_fix else 'NO'}")
         lines.append("--- check output on bug tree (tail) ---")
@@ -82,14 +121,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fix", help="commit that fixed the past mistake")
     ap.add_argument("--paths", nargs="*", default=[], help="source paths to restore to just before --fix")
     ap.add_argument("--patch", type=Path, help="diff that reintroduces the mistake on top of HEAD")
+    ap.add_argument("--inject", action="append", default=[], help="PATH::TEXT, append a violating line to PATH in the bug tree")
     ap.add_argument("--expect", help="regex the failing output must contain (the fix it names)")
     ap.add_argument("--repo", default=".")
     ap.add_argument("--timeout", type=int, default=900)
     args = ap.parse_args(argv)
-    if not args.fix and not args.patch:
-        ap.error("give --fix <sha> [--paths ...] or --patch <file>")
+    if not args.fix and not args.patch and not args.inject:
+        ap.error("give --fix <sha> [--paths ...], --patch <file>, or --inject PATH::TEXT")
     repo = Path(git("rev-parse", "--show-toplevel", cwd=Path(args.repo)).stdout.strip())
-    ok, lines = prove(repo, args.check, args.fix, args.paths, args.patch, args.expect, args.timeout)
+    try:
+        ok, lines = prove(repo, args.check, args.fix, args.paths, args.patch, args.expect, args.timeout, args.inject)
+    except SetupError as e:
+        print(f"{e}\nSETUP FAILED")
+        return 2
     print("\n".join(lines))
     print("PROVEN" if ok else "NOT PROVEN")
     return 0 if ok else 1

@@ -8,7 +8,7 @@ Unstructured text in a codebase is a liability until an eval says otherwise.
    - restates code or types: delete
    - mechanically enforceable: convert to a type, lint, compiler check, typed API or test, then delete the prose
    - irreducible judgment: candidate to keep, only if short
-2. Enforce first. Prove each converted rule with `${CLAUDE_PLUGIN_ROOT}/harness/prove_check.py --patch <violation.diff>` before you delete the text. Keep security and ops guardrails until their enforcing code exists. Shrink the always-loaded root file to what no check can catch.
+2. Enforce first. Prove each converted rule fires before you delete its text: `python3 ${CLAUDE_PLUGIN_ROOT}/harness/prove_check.py --check "<test or lint cmd>" --inject '<file>::<violating line>'`. Show the PROVEN output. Keep security and ops guardrails until their enforcing code exists. Shrink the always-loaded root file to what no check can catch.
 3. Blinded ablation before keeping anything else:
    - `python3 ${CLAUDE_PLUGIN_ROOT}/harness/ablation.py init > ablation.json`
    - pick 1-2 real tasks from this repo's history with an objective rubric; put probe tests outside the repo (`probe_dir`)

@@ -174,6 +174,18 @@ class ProveCheck(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("PASSES", "\n".join(lines))
 
+    def test_uncommitted_check_and_injected_violation(self):
+        (self.d / "no_print.py").write_text("import pathlib, sys\nsys.exit('print' in pathlib.Path('calc.py').read_text())\n")
+        ok, lines = prove_check.prove(self.d, "python3 no_print.py", None, [], None, None, 60, ["calc.py::print('x')"])
+        self.assertTrue(ok, lines)
+
+    def test_unwritable_setup_explains_manual_proof(self):
+        bare = Path(tempfile.mkdtemp())
+        git("init", "-q", cwd=bare)
+        with self.assertRaises(prove_check.SetupError) as ctx:
+            prove_check.prove(bare, "true", None, [], None, None, 10, ["x.py::y"])
+        self.assertIn("by hand", str(ctx.exception))
+
     def test_failure_must_name_the_fix(self):
         ok, _ = prove_check.prove(self.d, "python3 check_add.py", self.fix, ["calc.py"], None, r"use db\.tx", 60)
         self.assertFalse(ok)
