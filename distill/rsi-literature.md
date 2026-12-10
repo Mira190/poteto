@@ -54,3 +54,20 @@ Compiled 2026-12-10 from two literature surveys. The research agents opened most
 
 - **Weight updates.** SEAL (arXiv:2506.10943) and TTRL (arXiv:2504.16084) update weights. This project ships text and tools, not weights.
 - **Fully evaluation-free acceptance.** ELITE accepts with no task evaluations. Our evals are cheap enough (about $3 per full run), and we have seen eval-free judgment go wrong in this very repo.
+
+## First real runs (2026-12-10, Sonnet agent, real `claude plugin eval`)
+
+| Attempt | Verdict | What it showed |
+|---|---|---|
+| Retire `agent-team` (bare delete) | failed gates | Deleting a directory leaves its references dangling, so retirement now goes through the agent. |
+| Retire `agent-team` (agent) | accepted, merged | No case regressed (0.91 -> 0.95, within noise). |
+| Lesson: checks must test the asked-for property, attempt 1 | rejected | It added 213 bytes of skill text, and its new case scored 0.50 in both arms. Held-out gap +0.09. |
+| Same lesson, attempt 2 (saw attempt 1's verdict) | rejected | It climbed the ladder to an executable tool (`variant_check.py`), but its case still scored 0.50 in both arms. Held-out gap +0.02. |
+
+Total so far: $17.94, 4 attempts, 1 accepted. Changes made because of these runs:
+- Rejected diffs and the agent's final message are archived.
+- A retry sees the earlier verdicts and diff.
+- The agent gets the eval command to check its own case before committing.
+- The baseline is cached on measured files only.
+
+The repeated failure is in case design, not in the fix. Writing an eval case on which the plugin beats no-plugin is the hard step, which matches SkillsBench's finding on self-generated skills.
