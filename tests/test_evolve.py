@@ -110,6 +110,31 @@ class EvolveTest(unittest.TestCase):
         ledger = (d / "evolution" / "ledger.jsonl").read_text()
         self.assertNotIn("float for money", ledger)
 
+    def test_evals_the_agent_ran_itself_are_billed_to_the_attempt(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        with mock.patch.dict(os.environ, {"FAKE_AGENT": "self-eval"}):
+            [rec] = ev.learn(limit=1, apply=True)
+        self.assertEqual(rec["cost_usd"], 2.65)
+
+    def test_the_baseline_is_reused_while_only_unmeasured_files_change(self):
+        d = make_repo()
+        cfg = json.loads((d / "evolution" / "config.json").read_text())
+        cfg["not_measured"] = ["notes.md", "evolution/*"]
+        (d / "evolution" / "config.json").write_text(json.dumps(cfg))
+        ev = evolve.Evolution(d)
+        ev.baseline()
+        (d / "notes.md").write_text("x")
+        sh("git", "add", "-A", cwd=d)
+        sh("git", "commit", "-q", "-m", "notes", cwd=d)
+        ev.baseline()
+        self.assertEqual(ev.unbilled, 1.0)
+        (d / "skills" / "alpha" / "SKILL.md").write_text("changed")
+        sh("git", "commit", "-qam", "skill", cwd=d)
+        ev.baseline()
+        self.assertEqual(ev.unbilled, 2.0)
+
     def test_without_apply_an_accepted_lesson_waits_on_its_branch(self):
         d = make_repo()
         ev = evolve.Evolution(d)
@@ -130,7 +155,13 @@ class EvolveTest(unittest.TestCase):
         self.assertIn("gain", rec["why"])
         self.assertEqual(subprocess.run(["git", "branch", "--list", "evolve/*"], cwd=d, text=True, capture_output=True).stdout, "")
         self.assertEqual(len(ev.lessons()), 1)
-        ev.learn(limit=1, apply=True)
+        self.assertEqual(len(list((d / ".evolution" / "archive").glob("lesson-*.patch"))), 1)
+        seen = d.parent / f"{d.name}-brief"
+        with mock.patch.dict(os.environ, {"FAKE_BRIEF": str(seen)}):
+            ev.learn(limit=1, apply=True)
+        brief = seen.read_text()
+        self.assertIn("Earlier attempts at this lesson were rejected", brief)
+        self.assertIn("+name: x", brief)
         self.assertEqual(ev.lessons(), [], "a lesson is retried at most max_attempts times")
 
     def test_gates_and_empty_attempts_are_recorded_not_measured(self):

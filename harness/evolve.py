@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -222,7 +223,10 @@ class Evolution:
                 "delta": (have["delta"] * have["runs"] + got["delta"] * got["runs"]) / n, "runs": n}
 
     def baseline(self) -> dict:
-        tree = git("rev-parse", "HEAD^{tree}", cwd=self.root).stdout.strip()
+        skip = self.cfg.get("not_measured", [])
+        listing = [line for line in git("ls-tree", "-r", "HEAD", cwd=self.root).stdout.splitlines()
+                   if not any(fnmatch.fnmatch(line.split("\t", 1)[1], g) for g in skip)]
+        tree = hashlib.sha1("\n".join(listing).encode()).hexdigest()
         cache = self.state / "baselines.json"
         known = json.loads(cache.read_text()) if cache.exists() else {}
         if tree not in known:
@@ -284,8 +288,14 @@ class Evolution:
             if base_wt is not None:
                 self.drop("recheck-base")
 
-    def finish(self, name: str, verdict: str, apply: bool, subject: str) -> str | None:
+    def finish(self, name: str, verdict: str, apply: bool, subject: str, head: str = "HEAD") -> str | None:
         if verdict != "accepted":
+            wt = self.state / "wt" / name
+            if wt.exists():
+                patch = git("diff", head, "HEAD", cwd=wt, check=False).stdout
+                if patch:
+                    (self.state / "archive").mkdir(parents=True, exist_ok=True)
+                    (self.state / "archive" / f"{name}-{time.strftime('%Y%m%dT%H%M%S')}.patch").write_text(patch)
             self.drop(name)
             return None
         git("worktree", "remove", "--force", str(self.state / "wt" / name), cwd=self.root, check=False)
@@ -309,7 +319,8 @@ class Evolution:
             usage = {}
         if hidden:
             git("sparse-checkout", "disable", cwd=wt)
-        agent_cost = usage.get("total_cost_usd") or 0
+        agent_cost = (usage.get("total_cost_usd") or 0) + sum(
+            json.loads(f.read_text()).get("costUsd") or 0 for f in (wt / "evals" / "results").glob("*/aggregate-result.json"))
         self.spent += agent_cost
         changed = git("diff", "--quiet", head, "HEAD", cwd=wt, check=False).returncode != 0
         subject = git("log", "-1", "--format=%s", "HEAD", cwd=wt).stdout.strip() if changed else ""
@@ -331,7 +342,7 @@ class Evolution:
             else:
                 cand = self.measure(wt)
                 verdict, why, info = self.judge(base, cand, kind, wt)
-        merged = self.finish(name, verdict, apply, subject)
+        merged = self.finish(name, verdict, apply, subject, head)
         print(f"{name}: {verdict} ({why})", file=sys.stderr)
         return {"kind": kind, "summary": subject, "verdict": verdict, "why": why, "merged": merged,
                 "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
@@ -370,7 +381,21 @@ class Evolution:
         return base
 
     def brief(self, template: str, **values) -> str:
-        return (BRIEFS / template).read_text().format(gates=self.cfg["gates"], minutes=self.cfg.get("agent_timeout_s", 1800) // 60, **values)
+        eval_cmd = " ".join(shlex.quote(a.replace("{max_cost}", "2")) for a in self.cfg["measure_cmd"])
+        return (BRIEFS / template).read_text().format(gates=self.cfg["gates"], minutes=self.cfg.get("agent_timeout_s", 1800) // 60,
+                                                      eval_cmd=eval_cmd, **values)
+
+    def history(self, key: str, name: str) -> str:
+        tried = [r for r in self.ledger() if r.get("key") == key]
+        if not tried:
+            return ""
+        lines = ["Earlier attempts at this lesson were rejected. Do something different from them:"]
+        for r in tried:
+            lines.append(f"- {r.get('summary') or '(no commit)'}: {r['verdict']}, {r.get('why', '')}")
+        patches = sorted((self.state / "archive").glob(f"{name}-*.patch"))
+        if patches:
+            lines += ["", "The last attempt's diff:", "```diff", patches[-1].read_text()[:6000], "```"]
+        return "\n".join(lines) + "\n\n"
 
     def learn(self, limit: int, apply: bool) -> list[dict]:
         done = []
@@ -380,7 +405,8 @@ class Evolution:
                 break
             name = f"lesson-{digest(lesson['key'])}"
             evidence = "\n\n".join(f"- ({s['source']}) {s['text']}" for s in lesson["signals"][:8])
-            rec = self.attempt(name, self.brief("brief.md", count=len(lesson["signals"]), evidence=evidence, slug=name),
+            rec = self.attempt(name, self.brief("brief.md", count=len(lesson["signals"]), evidence=evidence, slug=name,
+                                                history=self.history(lesson["key"], name)),
                                "lesson", base, apply)
             rec.update(key=lesson["key"], signals=len(lesson["signals"]), sources=sorted({s["source"] for s in lesson["signals"]}),
                        refs=sorted({s["ref"] for s in lesson["signals"] if s["source"] == "issue"}))

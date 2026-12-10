@@ -9,8 +9,13 @@ brief = sys.argv[-1]
 mode = os.environ.get("FAKE_AGENT", "case")
 if mode == "nothing":
     sys.exit(0)
+if os.environ.get("FAKE_BRIEF"):
+    Path(os.environ["FAKE_BRIEF"]).write_text(brief)
 if os.environ.get("FAKE_SEEN"):
     Path(os.environ["FAKE_SEEN"]).write_text(" ".join(sorted(p.name for p in Path("evals").iterdir())))
+if mode == "self-eval":
+    Path("evals/results/r0").mkdir(parents=True)
+    Path("evals/results/r0/aggregate-result.json").write_text('{"costUsd": 0.4}')
 if mode == "bloat":
     Path("skills", "alpha", "SKILL.md").write_text("x" * 5000)
 retire = re.search(r"Delete `skills/([\w-]+)/`", brief)
