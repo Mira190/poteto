@@ -28,8 +28,9 @@ def make_repo(budget=100):
     for skill in ("alpha", "beta"):
         (d / "skills" / skill).mkdir(parents=True)
         (d / "skills" / skill / "SKILL.md").write_text(f"---\nname: {skill}\n---\n")
-    (d / "evals" / "old").mkdir(parents=True)
-    (d / "evals" / "old" / "case.yaml").write_text("name: old\n")
+    for case in ("old", "sealed"):
+        (d / "evals" / case).mkdir(parents=True)
+        (d / "evals" / case / "case.yaml").write_text(f"name: {case}\n")
     (d / ".gitignore").write_text(".evolution/\nevals/results/\n")
     talk = d.parent / f"{d.name}-transcripts"
     talk.mkdir()
@@ -48,7 +49,9 @@ def make_repo(budget=100):
         "gates": "test ! -e BROKEN",
         "agent_cmd": [sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"],
         "measure_cmd": [sys.executable, str(FAKES / "evolve_measure.py")],
-        "rule": {"min_recurrence": 2, "max_attempts": 2, "regress_tolerance": 0.1, "new_case_min_score": 0.67, "new_case_min_delta": 0.1},
+        "rule": {"min_recurrence": 2, "max_attempts": 2, "regress_tolerance": 0.1, "new_case_min_score": 0.67, "new_case_min_delta": 0.1,
+                 "escalate_runs": 6, "mean_regress_tolerance": 0.05, "max_prose_growth_bytes": 2000},
+        "holdout": ["sealed"],
         "budget_usd": budget,
         "protected": {"always": ["evolution/*", "harness/evolve.py"], "existing": ["tests/*"]}}))
     sh("git", "init", "-q", "-b", "main", cwd=d)
@@ -59,7 +62,7 @@ def make_repo(budget=100):
 
 class EvolveTest(unittest.TestCase):
     def setUp(self):
-        self.env = mock.patch.dict(os.environ, {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+        self.env = mock.patch.dict(os.environ, {"FAKE_COUNTER": tempfile.mkdtemp(), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
                                                 "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
         self.env.start()
         self.addCleanup(self.env.stop)
@@ -96,6 +99,7 @@ class EvolveTest(unittest.TestCase):
         self.assertIn("evolve: Check money math", subprocess.run(["git", "log", "-1", "--format=%s"], cwd=d, text=True, capture_output=True).stdout)
         self.assertEqual(ev.lessons(), [])
         self.assertEqual(rec["cost_usd"], 2.25, "agent $0.25 + candidate eval $1 + the baseline eval it needed $1")
+        self.assertEqual(rec["holdout_gap"], 0.0)
         ledger = (d / "evolution" / "ledger.jsonl").read_text()
         self.assertNotIn("float for money", ledger)
 
@@ -145,6 +149,45 @@ class EvolveTest(unittest.TestCase):
             self.assertIn(path, rec["why"])
             self.assertIsNone(rec["score"])
             ev.ledger_path.write_text("")
+
+    def test_held_out_cases_are_hidden_from_the_agent_but_still_measured(self):
+        d = make_repo()
+        seen = d.parent / f"{d.name}-seen"
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        with mock.patch.dict(os.environ, {"FAKE_SEEN": str(seen)}):
+            [rec] = ev.learn(limit=1, apply=True)
+        self.assertEqual(seen.read_text(), "old", "the agent saw the held-out case")
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+        self.assertTrue((d / "evals" / "sealed" / "case.yaml").exists())
+
+    def test_a_borderline_new_case_earns_more_runs_before_the_verdict(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        with mock.patch.dict(os.environ, {"FAKE_NEW_DELTA": "0.05,0.5"}):
+            [rec] = ev.learn(limit=1, apply=True)
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+        self.assertEqual(len(rec["escalated"]), 1)
+
+    def test_a_flaky_regression_is_rechecked_and_a_real_one_still_rejects(self):
+        for seq, verdict in (("0.6,0.95", "accepted"), ("0.6,0.6", "rejected")):
+            d = make_repo()
+            ev = evolve.Evolution(d)
+            ev.harvest()
+            with mock.patch.dict(os.environ, {"FAKE_OLD_SEQ": seq, "FAKE_COUNTER": tempfile.mkdtemp()}):
+                [rec] = ev.learn(limit=1, apply=True)
+            self.assertEqual(rec["verdict"], verdict, (seq, rec["why"]))
+            self.assertEqual(rec["escalated"], ["old"])
+
+    def test_a_lesson_that_bloats_the_skills_is_rejected_unmeasured(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        with mock.patch.dict(os.environ, {"FAKE_AGENT": "bloat"}):
+            [rec] = ev.learn(limit=1, apply=True)
+        self.assertEqual(rec["verdict"], "bloated")
+        self.assertIsNone(rec["score"])
 
     def test_pruning_keeps_a_skill_the_evals_need_and_retires_one_they_do_not(self):
         d = make_repo()

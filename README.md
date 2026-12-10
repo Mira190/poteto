@@ -89,6 +89,12 @@ python3 harness/evolve.py cycle --limit 2 --apply  # 接受的改动直接合并
 python3 harness/evolve.py report                   # 每次尝试的判决、理由、分数和花费
 ```
 
+判决之前还有四道防线，都来自持续学习和 RSI 的最新文献，见 [`distill/rsi-literature.md`](distill/rsi-literature.md)：
+- **留出集。** 指定的 eval 用例对改插件的 agent 不可见（sparse checkout），只在测量时恢复。账本记录可见用例和留出用例的表现差，这个差变大就是过拟合的信号。
+- **防篡改。** 如果候选改动碰了已有 eval 用例、接受规则、进化循环本身或门禁脚本，直接判为篡改，不做测量。
+- **边界结果先补跑。** 结果落在门槛附近时，候选和基线两边都补跑更多次，按合并后的结果判决。另外还检查所有老用例的平均变化。
+- **限制文字膨胀。** 每条教训让 skill 增加的文字有上限。
+
 规则写在 [`evolution/config.json`](evolution/config.json) 里，开跑前就定好：复现次数、退步容忍度、新用例的门槛、每轮预算（默认 $15）。每次尝试，无论接受还是拒绝，都记进 `evolution/ledger.jsonl` 和 [`evolution/LEDGER.md`](evolution/LEDGER.md)，只记判决和数字，不记原话。
 
 几点限制：

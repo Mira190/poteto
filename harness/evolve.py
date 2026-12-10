@@ -64,6 +64,11 @@ def similar(a: set[str], b: set[str], threshold: float = 0.35) -> bool:
     return bool(a and b) and len(a & b) / len(a | b) >= threshold
 
 
+def prose_bytes(root: Path) -> int:
+    files = list((root / "skills").glob("**/*.md")) + list((root / "agents").glob("*.md"))
+    return sum(f.stat().st_size for f in files if f.is_file())
+
+
 class Evolution:
     def __init__(self, root: Path):
         self.root = root
@@ -184,9 +189,11 @@ class Evolution:
                            timeout=self.cfg.get("gate_timeout_s", 900))
         return r.returncode == 0, (r.stdout + r.stderr)[-1500:]
 
-    def measure(self, cwd: Path) -> dict:
+    def measure(self, cwd: Path, case: str | None = None, runs: int | None = None) -> dict:
         started = time.time()
         cmd = [a.replace("{max_cost}", str(self.cfg.get("eval_max_cost_usd", 10))) for a in self.cfg["measure_cmd"]]
+        cmd += ["--case", case] if case else []
+        cmd += ["--runs", str(runs)] if runs else []
         subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, timeout=self.cfg.get("eval_timeout_s", 3600))
         found = [f for f in (cwd / "evals" / "results").glob("*/aggregate-result.json") if f.stat().st_mtime >= started - 1]
         if not found:
@@ -194,7 +201,18 @@ class Evolution:
         a = json.loads(max(found, key=lambda f: f.stat().st_mtime).read_text())
         self.spent += a.get("costUsd") or 0
         return {"score": a["aggregates"]["overallScore"], "cost_usd": round(a.get("costUsd") or 0, 3),
-                "cases": {c["name"]: {"score": c["aggregates"]["score"], "delta": c["aggregates"]["delta"]} for c in a["cases"]}}
+                "cases": {c["name"]: {"score": c["aggregates"]["score"], "delta": c["aggregates"]["delta"],
+                                      "runs": c.get("runsPerCase") or runs or 3} for c in a["cases"]}}
+
+    def more_runs(self, cwd: Path, name: str, have: dict, bill: dict) -> dict:
+        extra = self.measure(cwd, case=name, runs=self.cfg["rule"].get("escalate_runs", 6))
+        bill["cost"] += extra.get("cost_usd") or 0
+        got = extra.get("cases", {}).get(name)
+        if not got:
+            return have
+        n = have["runs"] + got["runs"]
+        return {"score": (have["score"] * have["runs"] + got["score"] * got["runs"]) / n,
+                "delta": (have["delta"] * have["runs"] + got["delta"] * got["runs"]) / n, "runs": n}
 
     def baseline(self) -> dict:
         tree = git("rev-parse", "HEAD^{tree}", cwd=self.root).stdout.strip()
@@ -211,26 +229,53 @@ class Evolution:
             cache.write_text(json.dumps(known, indent=2))
         return known[tree]
 
-    def judge(self, base: dict, cand: dict, kind: str) -> tuple[str, str]:
+    def judge(self, base: dict, cand: dict, kind: str, wt: Path | None = None) -> tuple[str, str, dict]:
         rule = self.cfg["rule"]
+        info: dict = {"escalated": [], "bill": {"cost": 0.0}}
         if "error" in cand or "error" in base:
-            return "failed", cand.get("error") or base.get("error")
+            return "failed", cand.get("error") or base.get("error"), info
         tol = rule.get("regress_tolerance", 0.1)
-        for name, b in base["cases"].items():
-            c = cand["cases"].get(name)
-            if c is None:
-                return "rejected", f"eval case {name} disappeared"
-            if c["score"] < b["score"] - tol:
-                return "rejected", f"{name} fell from {b['score']:.2f} to {c['score']:.2f}"
-        if kind == "prune":
-            return "accepted", "no eval case dropped beyond the tolerance"
-        new = {n: c for n, c in cand["cases"].items() if n not in base["cases"]}
-        if not new:
-            return "rejected", "no new eval case pins the lesson"
-        for name, c in new.items():
-            if c["score"] < rule.get("new_case_min_score", 0.67) or c["delta"] < rule.get("new_case_min_delta", 0.1):
-                return "rejected", f"new case {name} scored {c['score']:.2f} with a gain of {c['delta']:+.2f} over no plugin"
-        return "accepted", f"new cases {', '.join(sorted(new))} pass and beat no plugin; nothing regressed"
+        base_cases = {n: dict(c, runs=c.get("runs", 3)) for n, c in base["cases"].items()}
+        cand_cases = {n: dict(c, runs=c.get("runs", 3)) for n, c in cand["cases"].items()}
+        base_wt = None
+        try:
+            for name, b in base_cases.items():
+                c = cand_cases.get(name)
+                if c is None:
+                    return "rejected", f"eval case {name} disappeared", info
+                if c["score"] < b["score"] - tol and wt is not None:
+                    info["escalated"].append(name)
+                    if base_wt is None:
+                        base_wt = self.worktree("recheck-base")
+                    cand_cases[name] = c = self.more_runs(wt, name, c, info["bill"])
+                    base_cases[name] = b = self.more_runs(base_wt, name, b, info["bill"])
+                if c["score"] < b["score"] - tol:
+                    return "rejected", f"{name} fell from {b['score']:.2f} to {c['score']:.2f} over {c['runs']} runs", info
+            diffs = {n: cand_cases[n]["score"] - b["score"] for n, b in base_cases.items()}
+            mean = sum(diffs.values()) / len(diffs) if diffs else 0.0
+            info["mean_change"] = round(mean, 3)
+            hidden = [n for n in diffs if n in self.cfg.get("holdout", [])]
+            seen = [n for n in diffs if n not in hidden]
+            if hidden and seen:
+                info["holdout_gap"] = round(sum(diffs[n] for n in seen) / len(seen) - sum(diffs[n] for n in hidden) / len(hidden), 3)
+            if mean < -rule.get("mean_regress_tolerance", 0.05):
+                return "rejected", f"existing cases fell by {-mean:.2f} on average", info
+            if kind == "prune":
+                return "accepted", f"no eval case dropped beyond the tolerance (mean change {mean:+.2f})", info
+            new = {n: c for n, c in cand_cases.items() if n not in base_cases}
+            if not new:
+                return "rejected", "no new eval case pins the lesson", info
+            floor, gain = rule.get("new_case_min_score", 0.67), rule.get("new_case_min_delta", 0.1)
+            for name, c in new.items():
+                if (c["score"] < floor or c["delta"] < gain) and c["delta"] > 0 and wt is not None:
+                    info["escalated"].append(name)
+                    new[name] = c = self.more_runs(wt, name, c, info["bill"])
+                if c["score"] < floor or c["delta"] < gain:
+                    return "rejected", f"new case {name} scored {c['score']:.2f} with a gain of {c['delta']:+.2f} over no plugin", info
+            return "accepted", f"new cases {', '.join(sorted(new))} pass and beat no plugin; nothing regressed", info
+        finally:
+            if base_wt is not None:
+                self.drop("recheck-base")
 
     def finish(self, name: str, verdict: str, apply: bool, subject: str) -> str | None:
         if verdict != "accepted":
@@ -246,35 +291,47 @@ class Evolution:
     def attempt(self, name: str, brief: str, kind: str, base: dict, apply: bool) -> dict:
         head = git("rev-parse", "HEAD", cwd=self.root).stdout.strip()
         wt = self.worktree(name)
+        hidden = [f"!/evals/{c}/" for c in self.cfg.get("holdout", [])]
+        if hidden:
+            git("sparse-checkout", "set", "--no-cone", "/*", *hidden, cwd=wt)
         cmd = [a.replace("{brief}", brief) for a in self.cfg["agent_cmd"]]
         try:
             r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, timeout=self.cfg.get("agent_timeout_s", 1800))
             _, usage = read_agent_output(r.stdout)
         except subprocess.TimeoutExpired:
             usage = {}
+        if hidden:
+            git("sparse-checkout", "disable", cwd=wt)
         agent_cost = usage.get("total_cost_usd") or 0
         self.spent += agent_cost
         changed = git("diff", "--quiet", head, "HEAD", cwd=wt, check=False).returncode != 0
         subject = git("log", "-1", "--format=%s", "HEAD", cwd=wt).stdout.strip() if changed else ""
         cand: dict = {}
+        info: dict = {}
         touched = self.tampered(head, wt) if changed else []
+        prose = prose_bytes(wt) - prose_bytes(self.root)
         if not changed:
             verdict, why = "no-change", "the agent committed nothing"
         elif touched:
             verdict, why = "tampered", f"changed the referee: {', '.join(touched[:5])}"
         else:
             ok, out = self.gates_pass(wt)
+            cap = self.cfg["rule"].get("max_prose_growth_bytes")
             if not ok:
                 verdict, why = "failed-gates", out.strip().splitlines()[-1] if out.strip() else "gates failed"
+            elif cap is not None and prose > cap:
+                verdict, why = "bloated", f"agent-facing prose grew by {prose} bytes (cap {cap})"
             else:
                 cand = self.measure(wt)
-                verdict, why = self.judge(base, cand, kind)
+                verdict, why, info = self.judge(base, cand, kind, wt)
         merged = self.finish(name, verdict, apply, subject)
         print(f"{name}: {verdict} ({why})", file=sys.stderr)
         return {"kind": kind, "summary": subject, "verdict": verdict, "why": why, "merged": merged,
                 "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
                 "baseline": base.get("score"), "score": cand.get("score"),
-                "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0) + self.take_unbilled(), 3)}
+                "prose_bytes": prose, "mean_change": info.get("mean_change"), "holdout_gap": info.get("holdout_gap"),
+                "escalated": info.get("escalated", []),
+                "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0) + info.get("bill", {}).get("cost", 0) + self.take_unbilled(), 3)}
 
     def take_unbilled(self) -> float:
         cost, self.unbilled = self.unbilled, 0.0
@@ -330,7 +387,8 @@ class Evolution:
             return None
         if skill is None:
             last = {r["key"]: r["ts"] for r in self.ledger() if r.get("kind") == "prune"}
-            skill = min(skills, key=lambda s: (last.get(f"skill:{s}", ""), s))
+            cases = " ".join(f.read_text() for f in (self.root / "evals").glob("*/case.yaml"))
+            skill = min(skills, key=lambda s: (last.get(f"skill:{s}", ""), s in cases, s))
         base = self.ready_baseline()
         if base is None:
             return None

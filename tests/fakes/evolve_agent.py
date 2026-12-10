@@ -9,6 +9,10 @@ brief = sys.argv[-1]
 mode = os.environ.get("FAKE_AGENT", "case")
 if mode == "nothing":
     sys.exit(0)
+if os.environ.get("FAKE_SEEN"):
+    Path(os.environ["FAKE_SEEN"]).write_text(" ".join(sorted(p.name for p in Path("evals").iterdir())))
+if mode == "bloat":
+    Path("skills", "alpha", "SKILL.md").write_text("x" * 5000)
 retire = re.search(r"Delete `skills/([\w-]+)/`", brief)
 if retire:
     shutil.rmtree(Path("skills", retire.group(1)))

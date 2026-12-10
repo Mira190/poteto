@@ -49,7 +49,10 @@
     "max_attempts": 2,
     "regress_tolerance": 0.1,
     "new_case_min_score": 0.67,
-    "new_case_min_delta": 0.1
+    "new_case_min_delta": 0.1,
+    "escalate_runs": 6,
+    "mean_regress_tolerance": 0.05,
+    "max_prose_growth_bytes": 2500
   },
   "budget_usd": 15,
   "eval_max_cost_usd": 6,
@@ -72,5 +75,9 @@
       "pyproject.toml",
       ".claude-plugin/*"
     ]
-  }
+  },
+  "holdout": [
+    "comment-weeds",
+    "vocab-coyote"
+  ]
 }

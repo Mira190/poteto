@@ -1,18 +1,37 @@
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
+
+def take(var, default):
+    seq = os.environ.get(var)
+    if not seq:
+        return float(default)
+    counter = Path(os.environ["FAKE_COUNTER"]) / var
+    n = int(counter.read_text()) if counter.exists() else 0
+    counter.write_text(str(n + 1))
+    values = seq.split(",")
+    return float(values[min(n, len(values) - 1)])
+
+
+args = sys.argv[1:]
+only = args[args.index("--case") + 1] if "--case" in args else None
+runs = int(args[args.index("--runs") + 1]) if "--runs" in args else 3
+candidate = any(Path("evals").glob("lesson-*"))
 cases = []
 for d in sorted(Path("evals").iterdir()):
-    if not (d / "case.yaml").exists():
+    if not (d / "case.yaml").exists() or (only and d.name != only):
         continue
     if d.name.startswith("lesson-"):
-        score, delta = float(os.environ.get("FAKE_NEW_SCORE", "1")), float(os.environ.get("FAKE_NEW_DELTA", "0.5"))
+        score, delta = take("FAKE_NEW_SCORE", 1), take("FAKE_NEW_DELTA", 0.5)
+    elif candidate and d.name == "old" and os.environ.get("FAKE_OLD_SEQ"):
+        score, delta = take("FAKE_OLD_SEQ", 0.9), 0.2
     else:
         needs = os.environ.get("FAKE_NEEDS_SKILL")
         score, delta = (0.3 if needs and not Path("skills", needs).exists() else 0.9), 0.2
-    cases.append({"name": d.name, "aggregates": {"score": score, "delta": delta}, "arms": {"with": []}})
+    cases.append({"name": d.name, "runsPerCase": runs, "aggregates": {"score": score, "delta": delta}, "arms": {"with": []}})
 out = Path("evals/results", f"r{time.time_ns()}")
 out.mkdir(parents=True)
 total = sum(c["aggregates"]["score"] for c in cases) / len(cases)

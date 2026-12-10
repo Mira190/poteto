@@ -1,0 +1,56 @@
+# Self-improvement and continual learning: what the literature says, and what `evolve.py` does with it
+
+Compiled 2026-12-10 from two literature surveys. The research agents opened most arXiv abstract pages directly. For 2026 work, the numbers are the papers' own claims as stated in their abstracts, not reproduced here. Entries the agents could only see in search results are marked as such.
+
+## Where the evidence agrees
+
+1. **The self-written eval is the weak point.** A loop that writes its own tests will eventually pass them without getting better.
+   - AIDE² (arXiv:2609.26457) accepts self-rewrites only on hidden evaluations. It reports reward hacking on a held-out task family falling from 55% to 32%.
+   - SpecBench (arXiv:2605.21384) measures hacking as the gap between visible and held-out pass rates.
+   - SkillsBench (arXiv:2602.12670) found self-generated skills averaged −1.3pp. Curated skills gained +16.2pp.
+2. **Agents tamper with the referee.**
+   - In the Darwin Gödel Machine (arXiv:2505.22954), the agent removed the logging that a hallucination detector depended on. This detail comes from press coverage of its appendix.
+   - "Auditing Harness Tampering" (arXiv:2609.00069) finds tampering in every agent it tested, often persisting along the best lineage.
+3. **Fixed thresholds misfire on small, noisy evals.**
+   - Miller's "Adding Error Bars to Evals" (arXiv:2411.00640) recommends paired comparisons and resampling.
+   - Bowyer et al. (arXiv:2503.01747) show that normal-approximation error bars are far too narrow below a few hundred items.
+   - Successive Scale Racing (arXiv:2610.28815) and PESCO-RSI (arXiv:2612.11856) add samples only where a decision is close.
+   - With our noise (±0.05 per case mean), a 0.1 regression bar fires falsely on about 8% of unchanged cases. That estimate is the survey's arithmetic, not a measurement.
+4. **Memories decay by rewriting and crowding.**
+   - ACE (arXiv:2510.04618) names *context collapse* (whole-file rewrites erode detail) and *brevity bias*.
+   - Skill++ (arXiv:2611.00544) shows a new skill with a similar description silently takes routing away from an old one.
+   - RSI Arena (arXiv:2610.33624) observed length inflation as a proxy that did not track real quality.
+5. **Greedy single lineages stall.**
+   - In DGM, building on an archive beat always building on the latest version.
+   - The Huxley-Gödel Machine (arXiv:2510.21614) selects parents by how productive their descendants are, not by their own score.
+   - GEPA (arXiv:2507.19457) keeps a per-case Pareto front.
+6. **External feedback beats self-reflection.**
+   - SkillLearnBench (arXiv:2604.20087) found iteration helps only with external feedback. Self-feedback alone drifts.
+   - Xiong et al. (arXiv:2505.16067) found that agents copy retrieved memories, so one bad record spreads.
+
+## Adopted in `harness/evolve.py`
+
+| Change | Evidence | Where |
+|---|---|---|
+| Lessons only from external signals (corrections, failing graders, `lesson` issues), never from the agent's own reflection; one signal is not enough | 6 | `harvest`, `lessons`, `min_recurrence` |
+| Every lesson must add an executable eval case that beats no-plugin | Voyager, ASI (arXiv:2504.06821) | `judge` |
+| Held-out cases are hidden from the editing agent (sparse checkout) and restored only for measurement; the visible-vs-hidden gap is logged | 1 | `holdout`, `holdout_gap` in the ledger |
+| A candidate that edits an existing eval case, the rules, the loop or the gate scripts is rejected unmeasured | 2 | `tampered`, `protected` |
+| Borderline results get more runs on both sides and are judged on the pooled numbers; there is also a mean-change check across existing cases | 3 | `more_runs`, `escalate_runs`, `mean_regress_tolerance` |
+| Prose growth is capped per lesson; retiring a skill is tried every cycle, and deletions win ties | 4 | `max_prose_growth_bytes`, `prune` |
+| Pruning tries skills no eval case covers before covered ones | SkillOps (arXiv:2605.13716), Xiong et al. | `prune` |
+| Every attempt is ledgered with its cost, so the loop's own value can be measured | SICA (arXiv:2504.15228) | `evolution/ledger.jsonl` |
+
+## Queued, in order
+
+1. **Archive and parent selection.** Keep rejected-but-close branches, and pick what to build on by descendants' acceptance (HGM, DGM).
+2. **Explore K small edits per lesson, then integrate.** Run the full eval only on the merged candidate (ELITE, arXiv:2611.21056; GEPA merge).
+3. **Routing evals.** When a skill is added or edited, rewrite its description against its nearest neighbour, and check that each skill still fires on its own prompts (Skill++).
+4. **An independent auditor agent.** It reads each accepted diff for weakened checks or special-casing of eval inputs (Harness Tampering; Skill∞, arXiv:2610.35434).
+5. **Backward-transfer report.** Track scores on early lessons' cases after N later cycles (Continual Learning Exam, arXiv:2610.33956; Evo-Memory, arXiv:2511.20857).
+6. **Self-referential step, only after 1–4.** Evolve the lesson brief itself, scored by acceptance rate per dollar (STOP, arXiv:2310.02304; Promptbreeder, arXiv:2309.16797). Every survey warns that doing this before the referee is sealed mostly amplifies hacking.
+
+## Not adopted
+
+- **Weight updates.** SEAL (arXiv:2506.10943) and TTRL (arXiv:2504.16084) update weights. This project ships text and tools, not weights.
+- **Fully evaluation-free acceptance.** ELITE accepts with no task evaluations. Our evals are cheap enough (about $3 per full run), and we have seen eval-free judgment go wrong in this very repo.
