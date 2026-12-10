@@ -9,8 +9,9 @@ Written by `harness/evolve.py report` from `evolution/ledger.jsonl`. Rules: `evo
 | 2026-12-10 | lesson | Test the asked-for property, and prove checks fail on the bug and pass on two different correct fixes | rejected | new case lesson-567e2b4aac scored 0.50 with a gain of +0.00 over no plugin | 0.96 -> 0.91 | $6.36 |
 | 2026-12-10 | lesson | Prove a fix's check tests the asked-for property on the bug and two different correct fixes | rejected | new case lesson-567e2b4aac scored 0.50 with a gain of +0.00 over no plugin | 0.96 -> 0.89 | $8.65 |
 | 2026-12-10 | lesson | Prove a fix's check on the bug and two different correct fixes before trusting it | audit-failed | The eval case can pass without the lesson being learned, so it fails the audit. The four gates (ruff, check_skills, comment_ratchet, unit tests) all pass. | 0.96 -> 0.95 | $8.13 |
+| 2026-12-10 | reopen | human:6ceea4aaf2 | reopened | the loop now refuses hollow cases and feeds the auditor's reasoning back | - -> - | $0.00 |
 
-5 attempts, 1 accepted, $26.06 spent.
+6 attempts, 1 accepted, $26.06 spent.
 
 ## Retention
 
