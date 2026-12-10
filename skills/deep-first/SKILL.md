@@ -19,7 +19,6 @@ Go deep first, then go fast. Throughput comes from trust, and trust comes from t
 | "how agent-ready is this repo?" | /ladder-audit |
 | periodic cleanup | /garden |
 | many tickets, parallel agents, PR line | /kitchen |
-| splitting work across agents or bots | /agent-team |
 | turning a personal workflow into a routine | /automate-anything |
 
 3. Prefer, in order: change the code shape so the wrong thing is hard, then types, then a lint whose error names the fix, then a test, then (last) prose.

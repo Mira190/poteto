@@ -86,8 +86,6 @@ Agent 会把注释当成走捷径的理由（"agents were just using the comment
 
 组织结构是：chief of staff 负责路由；lead（她的 Matcha）不写代码，只拆任务；工程 bot 各自跑 cloud agent；Dr Eggbot 设计并审计其他 bot。她的建议是 "a few good bots can be more useful … than a large team"。另外，多人协作的 multiplayer project 可以消除人月神话里的沟通开销：Cursor 重写成 Grok Build 用了 28 人、一个 project、69 天，性能快了 3–10 倍。
 
-→ `/agent-team`
-
 ## 11. Factory 是个空词，Michelin kitchen 才对
 
 > "here's the last thing i'll say about 'software factory' - a term that has been so semantically diffused to become a meaningless weasel word … the best 'factories' are the ones you build and design yourself with your own code!" — [2026-12-07](https://x.com/poteto/status/2130046873268334977)

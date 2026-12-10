@@ -42,7 +42,6 @@
 | `/garden` | 定期打理代码库（samwise） | 12-05 |
 | `/formal-model` | 用 TLA+/Lean/Z3 建模，并重放历史 bug | AIE 演讲、10 月 |
 | `/no-comments` | 清理注释，加 ratchet 防止回潮 | 10-13、11-20 |
-| `/agent-team` | 按 High Output Management 的方式管理 agent 团队 | 11-30、Peter Yang 访谈 |
 | `/automate-anything` | 把工作流变成 routine | 11-18 长文 |
 
 ## Harness
