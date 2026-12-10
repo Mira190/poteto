@@ -1,0 +1,13 @@
+You are improving the poteto-distilled Claude Code plugin in this checkout. A lesson came back {count} times from real use:
+
+{evidence}
+
+Teach the plugin this lesson so an agent using it does the right thing without being told again.
+
+1. Read `distill/principles.md` and the skills the lesson touches. Find what an agent would have needed to know or run to get it right the first time.
+2. Choose the highest rung of the determinism ladder that works. An executable check or a harness tool beats a sentence in a skill. A sentence in an existing skill beats a new skill. Prove any new check fires with `python3 harness/prove_check.py`.
+3. Add an eval case at `evals/{slug}/case.yaml` (copy the shape of `evals/repeat-mistake/`). Without the plugin it should fail. With your change it should pass. Grade outcomes in files or the trace, not wording.
+4. Keep agent-facing prose flat or shrinking: cut any sentence your change makes redundant.
+5. Run `{gates}` until it passes, then commit with a one-line subject that states the lesson. Put no names, quotes or private details from the evidence in files or the commit message.
+
+This attempt is stopped after {minutes} minutes, and anything uncommitted is lost.

@@ -2,3 +2,4 @@
 .ablation/
 __pycache__/
 evals/results/
+.evolution/

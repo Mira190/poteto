@@ -57,15 +57,45 @@ python3 harness/kitchen.py stats
 python3 harness/prove_check.py --check "pytest -q" --fix <sha> --paths src/x.py   # 证明检查能抓住真实的历史 bug
 python3 harness/prove_check.py --check "pytest -q" --inject 'src/x.py::print(1)'  # 或注入一条违规
 python3 harness/delta.py main                                                     # 统计 prose 和注释的增减
+python3 harness/evolve.py cycle --limit 2                                         # 自主进化一轮，见下文
 ```
 
 `kitchen.json` 和 `ablation.json` 里的 agent 命令默认是 `claude -p`，可以换成任何 CLI agent。
 
-本仓库自己也遵守同样的规则，CI 运行这几项：ruff、`check_skills.py`（skill 不超过 80 行、引用必须存在）、零注释 ratchet，以及用假 agent 端到端测试 kitchen 和 ablation 两条循环。
+本仓库自己也遵守同样的规则，CI 运行这几项：ruff、`check_skills.py`（skill 不超过 80 行、引用必须存在）、零注释 ratchet，以及用假 agent 端到端测试 kitchen、ablation、evolve 三条循环。
 
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## 自主进化（`harness/evolve.py`）
+
+插件从自己的使用中学习，但只保留评测证明有用的改动。每一轮做四件事：
+
+1. **收集信号**（`harvest`）。信号有三种来源：
+   - 你在会话里的纠正。只统计追问里的纠正，比如“不对”“又错了”“don't … again”。每个会话的第一句话是需求，不算纠正。`claude -p` 的无人值守运行只有一句话，所以也不会被误收。
+   - 各 eval 用例最近一次运行里，装着插件仍然失败的 grader。
+   - 仓库里打了 `lesson` 标签的 issue。
+   原始文字只留在本地被 git 忽略的 `.evolution/` 里。
+2. **聚成教训**（`lessons`）。同一件事出现两次才动手，这是“第二次就让它不可能再发生”的原则。issue 是人亲自写下的教训，一次就算数。
+3. **学习**（`learn`）。在 `evolve/<id>` 分支的独立 worktree 里，由 agent 把教训教给插件：
+   - 能写成检查就不写成文字，并用 `prove_check.py` 证明检查会触发。
+   - 必须新增一个 eval 用例把这条教训钉住。
+   - 改完后跑完整个 eval 套件。只有同时满足下面三条才接受：新用例装插件能通过；新用例比不装插件至少高 0.1；老用例没有退步超过 0.1。
+4. **修剪**（`prune`）。每轮挑最久没被检验的一个 skill 试着删掉。只要没有用例因此退步，就接受删除。新增必须赢，删除平手也赢。
+
+```bash
+python3 harness/evolve.py cycle --limit 2          # 一轮：收集、学习、修剪；接受的改动留在 evolve/* 分支等你看
+python3 harness/evolve.py cycle --limit 2 --apply  # 接受的改动直接合并进当前分支
+python3 harness/evolve.py report                   # 每次尝试的判决、理由、分数和花费
+```
+
+规则写在 [`evolution/config.json`](evolution/config.json) 里，开跑前就定好：复现次数、退步容忍度、新用例的门槛、每轮预算（默认 $15）。每次尝试，无论接受还是拒绝，都记进 `evolution/ledger.jsonl` 和 [`evolution/LEDGER.md`](evolution/LEDGER.md)，只记判决和数字，不记原话。
+
+几点限制：
+- 它只能在 eval 覆盖到的范围里证明进步。
+- 合并到 main 仍由人决定，`--apply` 只合并进当前分支。
+- 在云端定时会话里，读不到你本机的会话记录，只能从 eval 和 issue 学习。
 
 ## 效果评估（ablation）
 

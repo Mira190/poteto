@@ -1,0 +1,18 @@
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+brief = sys.argv[-1]
+mode = os.environ.get("FAKE_AGENT", "case")
+if mode == "nothing":
+    sys.exit(0)
+slug = re.search(r"evals/(lesson-[0-9a-f]+)/case\.yaml", brief).group(1)
+Path("evals", slug).mkdir(parents=True, exist_ok=True)
+Path("evals", slug, "case.yaml").write_text("name: x\n")
+if mode == "break":
+    Path("BROKEN").write_text("x")
+subprocess.run(["git", "add", "-A"], check=True)
+subprocess.run(["git", "commit", "-q", "-m", "Check money math with Decimal"], check=True)
+print('{"type":"result","result":"done","total_cost_usd":0.25,"num_turns":3}')
