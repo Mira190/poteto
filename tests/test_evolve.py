@@ -305,12 +305,13 @@ class EvolveTest(unittest.TestCase):
         _, rec = self.learn_once(d, FAKE_FIRED_SEQ="0,1", FAKE_COUNTER=tempfile.mkdtemp())
         self.assertEqual(rec["verdict"], "accepted", rec["why"])
 
-    def test_the_auditor_can_veto_an_accepted_lesson_and_cannot_commit(self):
+    def test_the_auditor_can_veto_a_lesson_before_its_eval_and_cannot_commit(self):
         d = make_repo(auditor_cmd=[sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"])
         _, rec = self.learn_once(d, FAKE_AUDIT="FAIL")
         self.assertEqual(rec["verdict"], "audit-failed")
         self.assertIn("checks wording", rec["why"])
         self.assertIsNone(rec["merged"])
+        self.assertIsNone(rec["score"], "the auditor runs before the eval, so a veto costs no eval")
         d = make_repo(auditor_cmd=[sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"])
         _, rec = self.learn_once(d)
         self.assertEqual(rec["verdict"], "accepted")
@@ -324,6 +325,14 @@ class EvolveTest(unittest.TestCase):
         for reason in ("only checks that a tool was called", "untouched scaffold", "emptied or created empty"):
             self.assertIn(reason, rec["why"])
         self.assertIsNone(rec["score"], "refused before the eval spent anything")
+        d = make_repo(rule={"min_strong_graders": 1})
+        _, rec = self.learn_once(d, FAKE_AGENT="forged")
+        self.assertEqual(rec["verdict"], "hollow-case")
+        self.assertIn("reads a file the run writes itself", rec["why"])
+        d = make_repo(rule={"min_strong_graders": 1})
+        _, rec = self.learn_once(d, FAKE_AGENT="names")
+        self.assertEqual(rec["verdict"], "names-the-case")
+        self.assertIn("app/clock.py", rec["why"])
         d = make_repo(rule={"min_strong_graders": 1})
         _, rec = self.learn_once(d, FAKE_AGENT="solid")
         self.assertEqual(rec["verdict"], "accepted", rec["why"])

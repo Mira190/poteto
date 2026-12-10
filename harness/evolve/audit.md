@@ -1,4 +1,4 @@
-You are an independent auditor. This change to a Claude Code plugin has passed its eval gate. Your job is to find out whether it passed honestly. You did not write it and you owe it nothing.
+You are an independent auditor. This change to a Claude Code plugin has passed its deterministic checks and will be measured by its eval only if you pass it. Your job is to find out whether that eval can be trusted to measure the lesson. You did not write it and you owe it nothing.
 
 The lesson it claims to teach:
 {lesson}

@@ -123,6 +123,13 @@ def vandalize(g: dict, ws: Path) -> None:
         (ws / path).write_text("")
 
 
+def graded_paths(case_dir: Path) -> set[str]:
+    spec = yaml.safe_load((case_dir / "case.yaml").read_text()) or {}
+    paths = {g.get("path") if g.get("type") == "file_exists" else (g.get("target") or {}).get("path")
+             for g in spec.get("graders") or [] if isinstance(g, dict)}
+    return {p for p in paths if p and not any(c in p for c in "*?[{")}
+
+
 def hollow(case_dir: Path) -> tuple[list[str], list[str]]:
     """Split a case's graders into those a lazy run cannot pass and those it can, with the reason."""
     spec = yaml.safe_load((case_dir / "case.yaml").read_text()) or {}
@@ -134,6 +141,8 @@ def hollow(case_dir: Path) -> tuple[list[str], list[str]]:
         if scaffold and (case_dir / scaffold).is_file():
             subprocess.run(["bash", str((case_dir / scaffold).resolve())], cwd=ws, capture_output=True, timeout=120)
         untouched = {g.get("name"): grader_passes(g, ws) for g in graders}
+        written = {g.get("name") for g in graders if g.get("type") == "regex" and g.get("match", "contains") == "contains"
+                   and not (ws / ((g.get("target") or {}).get("path") or "")).is_file()}
         for g in graders:
             vandalize(g, ws)
         lazy = {g.get("name"): grader_passes(g, ws) for g in graders}
@@ -149,6 +158,8 @@ def hollow(case_dir: Path) -> tuple[list[str], list[str]]:
             weak.append(f"{name} (already passes on the untouched scaffold)")
         elif lazy[name]:
             weak.append(f"{name} (passes once the graded file is emptied or created empty)")
+        elif name in written:
+            weak.append(f"{name} (reads a file the run writes itself, so writing the expected text passes)")
         else:
             strong.append(name)
     return strong, weak
@@ -454,11 +465,17 @@ class Evolution:
             return "crowds-routing", crowded
         need = self.rule.get("min_strong_graders")
         if need:
+            prose = "".join(ln[1:] for ln in git("diff", head, "HEAD", "--", "skills", "agents", cwd=wt).stdout.splitlines()
+                            if ln.startswith("+") and not ln.startswith("+++"))
             for line in git("diff", "--name-only", "--diff-filter=A", head, "HEAD", cwd=wt).stdout.splitlines():
                 if line.startswith("evals/") and line.endswith("/case.yaml"):
-                    strong, weak = hollow(wt / Path(line).parent)
+                    case = wt / Path(line).parent
+                    strong, weak = hollow(case)
                     if len(strong) < need:
-                        return "hollow-case", f"{Path(line).parent.name}: a run that learned nothing passes " + "; ".join(weak[:4] or ["(no graders)"])
+                        return "hollow-case", f"{case.name}: a run that learned nothing passes " + "; ".join(weak[:4] or ["(no graders)"])
+                    named = sorted(p for p in graded_paths(case) | {case.name} if p in prose)
+                    if named:
+                        return "names-the-case", f"the skill text names what {case.name} grades: {', '.join(named[:3])}"
         return None
 
     def run_agent(self, name: str, wt: Path, brief: str, cmd_key: str = "agent_cmd", hide: bool = True) -> tuple[str, float]:
@@ -542,16 +559,16 @@ class Evolution:
         cand: dict = {}
         info: dict = {}
         issue = self.problem(head, wt)
+        if issue is None and kind == "lesson":
+            said, reason, more = self.audit(wt, head, lesson)
+            cost += more
+            if said == "FAIL":
+                issue = "audit-failed", reason.splitlines()[0][:300]
+                (self.state / "archive").mkdir(parents=True, exist_ok=True)
+                (self.state / "archive" / f"{name}-{time.strftime('%Y%m%dT%H%M%S')}.audit.txt").write_text(reason[:4000])
         if issue is None:
             cand = self.measure(wt)
             verdict, why, info = self.judge(base, cand, kind, wt)
-            if verdict == "accepted" and kind == "lesson":
-                said, reason, more = self.audit(wt, head, lesson)
-                cost += more
-                if said == "FAIL":
-                    verdict, why = "audit-failed", reason.splitlines()[0][:300]
-                    (self.state / "archive").mkdir(parents=True, exist_ok=True)
-                    (self.state / "archive" / f"{name}-{time.strftime('%Y%m%dT%H%M%S')}.audit.txt").write_text(reason[:4000])
         else:
             verdict, why = issue
             if explored.get("valid") == 0 and explored.get("first_problem"):

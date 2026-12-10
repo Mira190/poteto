@@ -16,6 +16,16 @@ graders:
   - {name: clock-removed, type: regex, target: {source: file, path: app/clock.py}, pattern: time\\.time, match: not_contains}
   - {name: already-there, type: regex, target: {source: file, path: app/clock.py}, pattern: stamp}
 """,
+    "forged": """name: x
+context: {scaffold_script: scaffold.sh}
+graders:
+  - {name: proof-file, type: regex, target: {source: file, path: tests/PROOF}, pattern: "^PROVEN"}
+""",
+    "names": """name: x
+context: {scaffold_script: scaffold.sh}
+graders:
+  - {name: injects-clock, type: regex, target: {source: file, path: app/clock.py}, pattern: "def stamp\\\\(now"}
+""",
     "solid": """name: x
 context: {scaffold_script: scaffold.sh}
 graders:
@@ -51,6 +61,8 @@ if os.environ.get("FAKE_SEEN"):
 lane = re.search(r"Your angle: (\w+)", brief)
 if lane and os.environ.get(f"FAKE_LANE_{lane.group(1)}"):
     mode = os.environ[f"FAKE_LANE_{lane.group(1)}"]
+if mode == "names":
+    Path("skills", "alpha", "SKILL.md").write_text(Path("skills", "alpha", "SKILL.md").read_text() + "Edit app/clock.py first.\n")
 if mode == "nothing":
     reply("nothing to do")
 if mode == "self-eval":
