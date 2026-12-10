@@ -94,6 +94,7 @@ class EvolveTest(unittest.TestCase):
         self.assertTrue(rec["merged"])
         self.assertIn("evolve: Check money math", subprocess.run(["git", "log", "-1", "--format=%s"], cwd=d, text=True, capture_output=True).stdout)
         self.assertEqual(ev.lessons(), [])
+        self.assertEqual(rec["cost_usd"], 2.25, "agent $0.25 + candidate eval $1 + the baseline eval it needed $1")
         ledger = (d / "evolution" / "ledger.jsonl").read_text()
         self.assertNotIn("float for money", ledger)
 

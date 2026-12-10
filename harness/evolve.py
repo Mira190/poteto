@@ -71,6 +71,7 @@ class Evolution:
         self.inbox = self.state / "inbox.jsonl"
         self.ledger_path = root / "evolution" / "ledger.jsonl"
         self.spent = 0.0
+        self.unbilled = 0.0
 
     def ledger(self) -> list[dict]:
         return read_jsonl(self.ledger_path)
@@ -202,6 +203,7 @@ class Evolution:
             wt = self.worktree(f"baseline-{tree[:8]}")
             try:
                 known[tree] = self.measure(wt)
+                self.unbilled += known[tree].get("cost_usd") or 0
             finally:
                 self.drop(f"baseline-{tree[:8]}")
             cache.parent.mkdir(parents=True, exist_ok=True)
@@ -268,7 +270,11 @@ class Evolution:
         return {"kind": kind, "summary": subject, "verdict": verdict, "why": why, "merged": merged,
                 "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
                 "baseline": base.get("score"), "score": cand.get("score"),
-                "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0), 3)}
+                "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0) + self.take_unbilled(), 3)}
+
+    def take_unbilled(self) -> float:
+        cost, self.unbilled = self.unbilled, 0.0
+        return cost
 
     def ready_baseline(self) -> dict | None:
         if self.over_budget():
