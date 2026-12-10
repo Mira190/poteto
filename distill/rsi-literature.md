@@ -71,7 +71,9 @@ Compiled 2026-12-10 from two literature surveys. The research agents opened most
 | Lesson: checks must test the asked-for property, attempt 1 | rejected | It added 213 bytes of skill text, and its new case scored 0.50 in both arms. Held-out gap +0.09. |
 | Same lesson, attempt 2 (saw attempt 1's verdict) | rejected | It climbed the ladder to an executable tool (`variant_check.py`), but its case still scored 0.50 in both arms. Held-out gap +0.02. |
 
-Total so far: $17.94, 4 attempts, 1 accepted. Changes made because of these runs:
+| Same lesson, attempt 3 (K=2 lanes, integrator, auditor) | **accepted by the eval gate, vetoed by the auditor** | Both lanes passed the checks and the integrator merged them. The new case scored 1.00 with no regression. The auditor showed why that 1.00 was hollow: one grader only checked that the plugin's own script was run (it exists only with the plugin, so it passes with the plugin and fails without it no matter what was learned), another checked only that a test file existed, and a third was a text regex that `updated_at = 0` also satisfies. I read the diff and confirmed all three. |
+
+Total so far: $26.07, 5 attempts, 1 accepted. The third attempt is the first evidence from this repo for the literature's main warning: an eval the agent writes for itself can be passed without the lesson being learned, and only a second, independent look caught it. Changes made because of these runs:
 - Rejected diffs and the agent's final message are archived.
 - A retry sees the earlier verdicts and diff.
 - The agent gets the eval command to check its own case before committing.

@@ -8,11 +8,24 @@ Written by `harness/evolve.py report` from `evolution/ledger.jsonl`. Rules: `evo
 | 2026-12-10 | prune | Retire the agent-team skill | accepted | no eval case dropped beyond the tolerance | 0.91 -> 0.95 | $2.93 |
 | 2026-12-10 | lesson | Test the asked-for property, and prove checks fail on the bug and pass on two different correct fixes | rejected | new case lesson-567e2b4aac scored 0.50 with a gain of +0.00 over no plugin | 0.96 -> 0.91 | $6.36 |
 | 2026-12-10 | lesson | Prove a fix's check tests the asked-for property on the bug and two different correct fixes | rejected | new case lesson-567e2b4aac scored 0.50 with a gain of +0.00 over no plugin | 0.96 -> 0.89 | $8.65 |
+| 2026-12-10 | lesson | Prove a fix's check on the bug and two different correct fixes before trusting it | audit-failed | The eval case can pass without the lesson being learned, so it fails the audit. The four gates (ruff, check_skills, comment_ratchet, unit tests) all pass. | 0.96 -> 0.95 | $8.13 |
 
-4 attempts, 1 accepted, $17.94 spent.
+5 attempts, 1 accepted, $26.06 spent.
+
+## Retention
+
+Each eval case's score when it joined the suite and in the latest baseline. A drop beyond the regression tolerance means a later change unlearned it.
+
+| case | joined with | score then | score now | |
+|---|---|---:|---:|---|
+| comment-weeds | seed | 0.93 | 0.93 |  |
+| prose-audit | seed | 0.89 | 0.89 |  |
+| repeat-mistake | seed | 1.00 | 1.00 |  |
+| root-cause-price | seed | 1.00 | 1.00 |  |
+| vocab-coyote | seed | 1.00 | 1.00 |  |
 
 ## Lesson briefs
 
 | brief | accepted (archived count half) | not accepted |
 |---|---:|---:|
-| brief.md | 0 | 2 |
+| brief.md | 0 | 3 |
