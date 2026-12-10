@@ -314,9 +314,11 @@ class Evolution:
         cmd = [a.replace("{brief}", brief) for a in self.cfg["agent_cmd"]]
         try:
             r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, timeout=self.cfg.get("agent_timeout_s", 1800))
-            _, usage = read_agent_output(r.stdout)
+            said, usage = read_agent_output(r.stdout)
         except subprocess.TimeoutExpired:
-            usage = {}
+            said, usage = "(stopped at the time limit)", {}
+        (self.state / "archive").mkdir(parents=True, exist_ok=True)
+        (self.state / "archive" / f"{name}-{time.strftime('%Y%m%dT%H%M%S')}.said.txt").write_text(said[-8000:])
         if hidden:
             git("sparse-checkout", "disable", cwd=wt)
         agent_cost = (usage.get("total_cost_usd") or 0) + sum(

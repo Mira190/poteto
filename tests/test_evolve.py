@@ -156,6 +156,7 @@ class EvolveTest(unittest.TestCase):
         self.assertEqual(subprocess.run(["git", "branch", "--list", "evolve/*"], cwd=d, text=True, capture_output=True).stdout, "")
         self.assertEqual(len(ev.lessons()), 1)
         self.assertEqual(len(list((d / ".evolution" / "archive").glob("lesson-*.patch"))), 1)
+        self.assertEqual([f.read_text() for f in (d / ".evolution" / "archive").glob("lesson-*.said.txt")], ["done"])
         seen = d.parent / f"{d.name}-brief"
         with mock.patch.dict(os.environ, {"FAKE_BRIEF": str(seen)}):
             ev.learn(limit=1, apply=True)
