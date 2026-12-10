@@ -121,4 +121,4 @@ claude plugin eval . --runs 3 -j 6 --scaffold \
 
 A full run takes about 2 minutes and costs about $3. Add `--model sonnet` to test the cheaper model; it invoked the skills more often than the default model (15/15 vs 13/15). Open `evals/results/<timestamp>/report.html` for per-run traces and grader verdicts.
 
-Not covered by evals yet: /kitchen, /agent-team, /verify-app, /formal-model, /garden, /ladder-audit, /delusional, /automate-anything, /deep-first. Until each has a case with a positive Δ, treat it as unproven.
+Not covered by evals yet: /kitchen, /verify-app, /formal-model, /garden, /ladder-audit, /delusional, /automate-anything, /deep-first. Until each has a case with a positive Δ, treat it as unproven.

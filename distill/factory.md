@@ -35,7 +35,7 @@
    - verifier
    - gardener
    
-   bot 要少而精，按信任阶梯逐步放权：只读 → 需要批准才能动手 → 独立负责一个结果（`/agent-team`）。
+   bot 要少而精，按信任阶梯逐步放权：只读 → 需要批准才能动手 → 独立负责一个结果。
 8. 闭环靠两个机制：
    - 发版后用 fuzz swarm 像用户一样去用，发现的 bug 回到 ticket 队列（她的 sandcastle）
    - gardener 定期运行（她的 samwise）
@@ -72,7 +72,6 @@
 | feature map + CDP 驱动 | `/verify-app` 生成项目内的 verify skill |
 | TLA+/Lean/statechart | `/formal-model` |
 | gardener / samwise | `/garden`（配合 `/loop 1d /garden` 或定时任务） |
-| chief of staff / Matcha / eng bots | `/agent-team`；在会话内运行时，`/kitchen` 的 lead 就是主会话 |
 | outer loop（Grok Bot）/ inner loop（Projects） | 外循环 = tickets 队列 + 定时任务，内循环 = worker + gates + verifier |
 
 ## 和她原版的差异（如实说明）
