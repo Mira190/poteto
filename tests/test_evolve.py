@@ -76,6 +76,13 @@ class EvolveTest(unittest.TestCase):
         self.assertEqual(len(lessons), 1)
         self.assertEqual(len(lessons[0]["signals"]), 2)
 
+    def test_a_taught_lesson_is_ready_at_once_and_survives_harvest(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        key = ev.teach("Hidden checks must test the asked property, not one implementation")
+        ev.harvest()
+        self.assertIn(key, [c["key"] for c in ev.lessons()])
+
     def test_failed_eval_graders_with_the_plugin_count_only_from_the_latest_run_of_each_case(self):
         d = make_repo()
         for name, passed in (("r1", False), ("r2", False), ("r3", True)):

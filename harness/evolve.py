@@ -3,6 +3,7 @@
 
     python3 harness/evolve.py harvest            # corrections, failed eval graders, `lesson` issues -> .evolution/inbox.jsonl
     python3 harness/evolve.py lessons            # clusters that recur often enough to act on
+    python3 harness/evolve.py teach "..."        # a lesson typed by a person; counts once, like a `lesson` issue
     python3 harness/evolve.py learn --limit 2    # an agent teaches each lesson on a branch; the eval suite decides
     python3 harness/evolve.py prune              # try deleting the least recently tested skill; keep the deletion if nothing drops
     python3 harness/evolve.py cycle --apply      # all of the above under the budget, merging what passes
@@ -149,6 +150,12 @@ class Evolution:
         return [{"id": digest("i", str(i["number"])), "source": "issue", "key": f"issue:{i['number']}",
                  "text": f"{i['title']}\n{i.get('body') or ''}"[:2000], "ref": f"#{i['number']}"} for i in json.loads(r.stdout)]
 
+    def teach(self, text: str) -> str:
+        signal = {"id": digest("h", text), "source": "human", "key": f"human:{digest(text)}", "text": text, "ref": "teach"}
+        rows = [s for s in read_jsonl(self.inbox) if s["id"] != signal["id"]] + [signal]
+        write_jsonl(self.inbox, rows)
+        return signal["key"]
+
     def lessons(self) -> list[dict]:
         clusters: list[dict] = []
         for s in read_jsonl(self.inbox):
@@ -169,7 +176,7 @@ class Evolution:
             verdicts = done.get(c["key"], [])
             if "accepted" in verdicts or len(verdicts) >= self.cfg["rule"].get("max_attempts", 2):
                 continue
-            if len(c["signals"]) >= need or any(s["source"] == "issue" for s in c["signals"]):
+            if len(c["signals"]) >= need or any(s["source"] in ("issue", "human") for s in c["signals"]):
                 ready.append({"key": c["key"], "signals": c["signals"]})
         return sorted(ready, key=lambda c: -len(c["signals"]))
 
@@ -418,6 +425,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("harvest")
     sub.add_parser("lessons")
+    p = sub.add_parser("teach")
+    p.add_argument("text")
     p = sub.add_parser("learn")
     p.add_argument("--limit", type=int, default=1)
     p.add_argument("--apply", action="store_true")
@@ -433,6 +442,8 @@ def main(argv: list[str] | None = None) -> int:
     ev = Evolution(Path(args.root).resolve())
     if args.cmd == "harvest":
         print(f"{ev.harvest()} new signals in {ev.inbox}")
+    elif args.cmd == "teach":
+        print(f"queued {ev.teach(args.text)}; it is acted on at the next learn")
     elif args.cmd == "lessons":
         for c in ev.lessons():
             print(f"{len(c['signals'])}x {c['key']}: {c['signals'][0]['text'][:120]!r}")
