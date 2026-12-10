@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from kitchen import read_agent_output  # noqa: E402
 
-BRIEF = Path(__file__).resolve().parent / "evolve" / "brief.md"
+BRIEFS = Path(__file__).resolve().parent / "evolve"
 CORRECTION = re.compile(
     r"(?i)(^|\W)(no[,.!]|don'?t|do not|stop\b|wrong|again|instead|not what|why did you|you forgot|i said|never\b)"
     r"|不对|不要|别再|又|错了|不是这样|忘了|说过|为什么没")
@@ -240,80 +240,78 @@ class Evolution:
         git("branch", "-D", f"evolve/{name}", cwd=self.root, check=False)
         return git("rev-parse", "--short", "HEAD", cwd=self.root).stdout.strip()
 
-    def learn(self, limit: int, apply: bool) -> list[dict]:
-        done = []
-        for lesson in self.lessons()[:limit]:
-            if self.over_budget():
-                print(f"budget reached (${self.spent:.2f}); stopping", file=sys.stderr)
-                break
-            base = self.baseline()
-            if "error" in base:
-                print(f"cannot measure the current plugin: {base['error']}", file=sys.stderr)
-                break
-            name = f"lesson-{digest(lesson['key'])}"
-            wt = self.worktree(name)
-            evidence = "\n\n".join(f"- ({s['source']}) {s['text']}" for s in lesson["signals"][:8])
-            brief = BRIEF.read_text().format(count=len(lesson["signals"]), evidence=evidence, slug=name, gates=self.cfg["gates"],
-                                             minutes=self.cfg.get("agent_timeout_s", 1800) // 60)
-            cmd = [a.replace("{brief}", brief) for a in self.cfg["agent_cmd"]]
-            try:
-                r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, timeout=self.cfg.get("agent_timeout_s", 1800))
-                _, usage = read_agent_output(r.stdout)
-            except subprocess.TimeoutExpired:
-                usage = {}
-            agent_cost = usage.get("total_cost_usd") or 0
-            self.spent += agent_cost
-            subject = git("log", "-1", "--format=%s", "HEAD", cwd=wt).stdout.strip()
-            changed = git("diff", "--quiet", "HEAD", f"{git('rev-parse', 'HEAD', cwd=self.root).stdout.strip()}", cwd=wt, check=False).returncode
-            if changed == 0:
-                verdict, why, cand = "no-change", "the agent committed nothing", {}
+    def attempt(self, name: str, brief: str, kind: str, base: dict, apply: bool) -> dict:
+        head = git("rev-parse", "HEAD", cwd=self.root).stdout.strip()
+        wt = self.worktree(name)
+        cmd = [a.replace("{brief}", brief) for a in self.cfg["agent_cmd"]]
+        try:
+            r = subprocess.run(cmd, cwd=wt, text=True, capture_output=True, timeout=self.cfg.get("agent_timeout_s", 1800))
+            _, usage = read_agent_output(r.stdout)
+        except subprocess.TimeoutExpired:
+            usage = {}
+        agent_cost = usage.get("total_cost_usd") or 0
+        self.spent += agent_cost
+        changed = git("diff", "--quiet", head, "HEAD", cwd=wt, check=False).returncode != 0
+        subject = git("log", "-1", "--format=%s", "HEAD", cwd=wt).stdout.strip() if changed else ""
+        cand: dict = {}
+        if not changed:
+            verdict, why = "no-change", "the agent committed nothing"
+        else:
+            ok, out = self.gates_pass(wt)
+            if not ok:
+                verdict, why = "failed-gates", out.strip().splitlines()[-1] if out.strip() else "gates failed"
             else:
-                ok, out = self.gates_pass(wt)
-                if not ok:
-                    verdict, why, cand = "failed-gates", out.strip().splitlines()[-1] if out.strip() else "gates failed", {}
-                else:
-                    cand = self.measure(wt)
-                    verdict, why = self.judge(base, cand, "lesson")
-            merged = self.finish(name, verdict, apply, subject)
-            rec = {"kind": "lesson", "key": lesson["key"], "signals": len(lesson["signals"]),
-                   "sources": sorted({s["source"] for s in lesson["signals"]}),
-                   "refs": sorted({s["ref"] for s in lesson["signals"] if s["source"] == "issue"}),
-                   "summary": subject if changed else "", "verdict": verdict, "why": why, "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
-                   "merged": merged, "baseline": base.get("score"), "score": cand.get("score"),
-                   "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0), 3)}
-            self.record(rec)
-            done.append(rec)
-            print(f"{lesson['key']}: {verdict} ({why})", file=sys.stderr)
-        return done
+                cand = self.measure(wt)
+                verdict, why = self.judge(base, cand, kind)
+        merged = self.finish(name, verdict, apply, subject)
+        print(f"{name}: {verdict} ({why})", file=sys.stderr)
+        return {"kind": kind, "summary": subject, "verdict": verdict, "why": why, "merged": merged,
+                "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
+                "baseline": base.get("score"), "score": cand.get("score"),
+                "cost_usd": round(agent_cost + (cand.get("cost_usd") or 0), 3)}
 
-    def prune(self, apply: bool, skill: str | None = None) -> dict | None:
-        skills = sorted(p.name for p in (self.root / "skills").iterdir() if (p / "SKILL.md").exists())
-        if not skills or self.over_budget():
+    def ready_baseline(self) -> dict | None:
+        if self.over_budget():
+            print(f"budget reached (${self.spent:.2f}); stopping", file=sys.stderr)
             return None
-        if skill is None:
-            last = {r["key"]: r["ts"] for r in self.ledger() if r.get("kind") == "prune"}
-            skill = min(skills, key=lambda s: (last.get(f"skill:{s}", ""), s))
         base = self.baseline()
         if "error" in base:
             print(f"cannot measure the current plugin: {base['error']}", file=sys.stderr)
             return None
-        name = f"prune-{skill}"
-        wt = self.worktree(name)
-        shutil.rmtree(wt / "skills" / skill)
-        git("add", "-A", cwd=wt)
-        git("-c", "commit.gpgsign=false", "commit", "-q", "-m", f"Retire the {skill} skill: the evals do not need it", cwd=wt)
-        ok, out = self.gates_pass(wt)
-        if ok:
-            cand = self.measure(wt)
-            verdict, why = self.judge(base, cand, "prune")
-        else:
-            cand, verdict, why = {}, "failed-gates", out.strip().splitlines()[-1] if out.strip() else "gates failed"
-        merged = self.finish(name, verdict, apply, f"retire {skill}")
-        rec = {"kind": "prune", "key": f"skill:{skill}", "verdict": verdict, "why": why, "merged": merged,
-               "branch": None if merged or verdict != "accepted" else f"evolve/{name}",
-               "baseline": base.get("score"), "score": cand.get("score"), "cost_usd": cand.get("cost_usd", 0)}
+        return base
+
+    def brief(self, template: str, **values) -> str:
+        return (BRIEFS / template).read_text().format(gates=self.cfg["gates"], minutes=self.cfg.get("agent_timeout_s", 1800) // 60, **values)
+
+    def learn(self, limit: int, apply: bool) -> list[dict]:
+        done = []
+        for lesson in self.lessons()[:limit]:
+            base = self.ready_baseline()
+            if base is None:
+                break
+            name = f"lesson-{digest(lesson['key'])}"
+            evidence = "\n\n".join(f"- ({s['source']}) {s['text']}" for s in lesson["signals"][:8])
+            rec = self.attempt(name, self.brief("brief.md", count=len(lesson["signals"]), evidence=evidence, slug=name),
+                               "lesson", base, apply)
+            rec.update(key=lesson["key"], signals=len(lesson["signals"]), sources=sorted({s["source"] for s in lesson["signals"]}),
+                       refs=sorted({s["ref"] for s in lesson["signals"] if s["source"] == "issue"}))
+            self.record(rec)
+            done.append(rec)
+        return done
+
+    def prune(self, apply: bool, skill: str | None = None) -> dict | None:
+        skills = sorted(p.name for p in (self.root / "skills").iterdir() if (p / "SKILL.md").exists())
+        if not skills:
+            return None
+        if skill is None:
+            last = {r["key"]: r["ts"] for r in self.ledger() if r.get("kind") == "prune"}
+            skill = min(skills, key=lambda s: (last.get(f"skill:{s}", ""), s))
+        base = self.ready_baseline()
+        if base is None:
+            return None
+        rec = self.attempt(f"prune-{skill}", self.brief("retire.md", skill=skill), "prune", base, apply)
+        rec["key"] = f"skill:{skill}"
         self.record(rec)
-        print(f"skill {skill}: {verdict} ({why})", file=sys.stderr)
         return rec
 
     def report(self) -> str:

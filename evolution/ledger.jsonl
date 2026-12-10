@@ -1,0 +1,1 @@
+{"ts": "2026-12-10T02:24:34", "kind": "prune", "key": "skill:agent-team", "verdict": "failed-gates", "why": "skills/deep-first/SKILL.md: mentions /agent-team, which is not a skill here", "merged": null, "branch": null, "baseline": 0.9588888888888889, "score": null, "cost_usd": 0}
