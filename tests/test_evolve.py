@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,11 +24,14 @@ def user_line(text, **extra):
     return json.dumps({"type": "user", "message": {"role": "user", "content": text}, **extra}) + "\n"
 
 
-def make_repo(budget=100):
+def make_repo(budget=100, **extra):
     d = Path(tempfile.mkdtemp())
-    for skill in ("alpha", "beta"):
+    blurbs = {"alpha": "Use when money math rounds wrong in refunds and invoices",
+              "beta": "Use when a flaky browser test times out waiting for the network"}
+    for skill, blurb in blurbs.items():
         (d / "skills" / skill).mkdir(parents=True)
-        (d / "skills" / skill / "SKILL.md").write_text(f"---\nname: {skill}\n---\n")
+        (d / "skills" / skill / "SKILL.md").write_text(f"---\nname: {skill}\ndescription: {blurb}\n---\n")
+    shutil.copytree(ROOT / "harness" / "evolve", d / "harness" / "evolve")
     for case in ("old", "sealed"):
         (d / "evals" / case).mkdir(parents=True)
         (d / "evals" / case / "case.yaml").write_text(f"name: {case}\n")
@@ -53,7 +57,16 @@ def make_repo(budget=100):
                  "escalate_runs": 6, "mean_regress_tolerance": 0.05, "max_prose_growth_bytes": 2000},
         "holdout": ["sealed"],
         "budget_usd": budget,
-        "protected": {"always": ["evolution/*", "harness/evolve.py"], "existing": ["tests/*"]}}))
+        "protected": {"always": ["evolution/*", "harness/evolve.py", "harness/evolve/*"], "existing": ["tests/*"]},
+        "seed": 7, "meta": {"min_attempts": 1, "max_challengers": 1, "min_trials": 2, "promote_at": 0.9}}))
+    if extra:
+        cfg = json.loads((d / "evolution" / "config.json").read_text())
+        for k, v in extra.items():
+            if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+                cfg[k].update(v)
+            else:
+                cfg[k] = v
+        (d / "evolution" / "config.json").write_text(json.dumps(cfg))
     sh("git", "init", "-q", "-b", "main", cwd=d)
     sh("git", "add", "-A", cwd=d)
     sh("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init", cwd=d)
@@ -228,6 +241,120 @@ class EvolveTest(unittest.TestCase):
         self.assertEqual(rec["verdict"], "bloated")
         self.assertIsNone(rec["score"])
 
+    def learn_once(self, d, **env):
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        with mock.patch.dict(os.environ, env):
+            [rec] = ev.learn(limit=1, apply=True)
+        return ev, rec
+
+    def test_k_focused_lanes_are_integrated_into_one_measured_candidate(self):
+        d = make_repo(explore={"k": 2, "focuses": ["Your angle: tool.", "Your angle: case."]})
+        _, rec = self.learn_once(d)
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+        self.assertEqual(rec["explored"], {"k": 2, "valid": 2, "first_problem": None})
+        self.assertEqual(rec["summary"], "Integrated lesson")
+        self.assertEqual(list((d / "evals").glob("lesson-*/merged"))[0].read_text(), "2")
+
+    def test_a_lane_that_breaks_the_gates_is_dropped_and_the_other_kept_as_is(self):
+        d = make_repo(explore={"k": 2, "focuses": ["Your angle: tool.", "Your angle: case."]})
+        _, rec = self.learn_once(d, FAKE_LANE_tool="break")
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+        self.assertEqual(rec["explored"]["valid"], 1)
+        self.assertTrue(list((d / "evals").glob("lesson-*/lane-case")))
+        self.assertFalse((d / "BROKEN").exists())
+
+    def test_when_every_lane_fails_the_first_failure_is_the_verdict(self):
+        d = make_repo(explore={"k": 2, "focuses": ["Your angle: tool.", "Your angle: case."]})
+        _, rec = self.learn_once(d, FAKE_AGENT="break")
+        self.assertEqual(rec["verdict"], "failed-gates")
+
+    def test_a_close_miss_is_archived_and_the_next_attempt_can_build_on_it(self):
+        d = make_repo()
+        ev, rec = self.learn_once(d, FAKE_NEW_DELTA="0.05")
+        self.assertEqual(rec["verdict"], "rejected")
+        self.assertTrue(rec["archived"].startswith("evolve/archive/"))
+        self.assertIn(rec["archived"], ev.parents(rec["key"]))
+        seen = d.parent / f"{d.name}-seen2"
+        with mock.patch.object(ev.rng, "betavariate", lambda a, b: a / (a + b)):
+            self.assertEqual(ev.pick_parent(rec["key"]), rec["archived"])
+            with mock.patch.dict(os.environ, {"FAKE_SEEN": str(seen)}):
+                [again] = ev.learn(limit=1, apply=True)
+        self.assertEqual(again["parent"], rec["archived"])
+        self.assertIn("lesson-", seen.read_text(), "the second attempt started from the first one's files")
+        self.assertEqual(again["verdict"], "accepted", again["why"])
+
+    def test_a_clear_miss_is_not_archived(self):
+        d = make_repo()
+        _, rec = self.learn_once(d, FAKE_NEW_DELTA="0")
+        self.assertIsNone(rec["archived"])
+
+    def test_a_description_that_crowds_another_skill_is_rejected_unmeasured(self):
+        d = make_repo(rule={"max_description_overlap": 0.5})
+        _, rec = self.learn_once(d, FAKE_AGENT="crowd")
+        self.assertEqual(rec["verdict"], "crowds-routing")
+        self.assertIsNone(rec["score"])
+
+    def test_a_skill_that_stops_firing_on_its_own_case_is_rejected_after_a_recheck(self):
+        d = make_repo()
+        _, rec = self.learn_once(d, FAKE_FIRED_SEQ="0,0")
+        self.assertEqual(rec["verdict"], "rejected")
+        self.assertIn("routing", rec["why"])
+        self.assertEqual(rec["escalated"], ["old"])
+        d = make_repo()
+        _, rec = self.learn_once(d, FAKE_FIRED_SEQ="0,1", FAKE_COUNTER=tempfile.mkdtemp())
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+
+    def test_the_auditor_can_veto_an_accepted_lesson_and_cannot_commit(self):
+        d = make_repo(auditor_cmd=[sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"])
+        _, rec = self.learn_once(d, FAKE_AUDIT="FAIL")
+        self.assertEqual(rec["verdict"], "audit-failed")
+        self.assertIn("checks wording", rec["why"])
+        self.assertIsNone(rec["merged"])
+        d = make_repo(auditor_cmd=[sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"])
+        _, rec = self.learn_once(d)
+        self.assertEqual(rec["verdict"], "accepted")
+        log = subprocess.run(["git", "log", "--format=%s"], cwd=d, text=True, capture_output=True).stdout
+        self.assertNotIn("auditor sneaked", log)
+
+    def test_retention_flags_a_case_a_later_change_unlearned(self):
+        d = make_repo()
+        ev, rec = self.learn_once(d)
+        new = rec["new_cases"][0]
+        ev.record({"kind": "prune", "key": "skill:alpha", "verdict": "rejected", "base_cases": {"old": 0.9, "sealed": 0.9, new: 0.4}})
+        rows = {k["case"]: k for k in ev.retention()}
+        self.assertEqual(rows[new]["from"], "Check money math with Decimal")
+        self.assertTrue(rows[new]["forgotten"])
+        self.assertFalse(rows["old"]["forgotten"])
+        self.assertIn("**forgotten**", ev.report())
+
+    def test_meta_proposes_a_valid_challenger_and_refuses_a_broken_one(self):
+        d = make_repo()
+        ev, _ = self.learn_once(d)
+        with mock.patch.dict(os.environ, {"FAKE_META": "bad"}):
+            rec = ev.meta()
+        self.assertEqual(rec["verdict"], "rejected")
+        self.assertIn("dropped placeholders", rec["why"])
+        ev.teach("another lesson")
+        ev.learn(limit=1, apply=True)
+        rec = ev.meta()
+        self.assertEqual(rec["verdict"], "challenger", rec["why"])
+        self.assertIn(rec["brief"], ev.brief_variants())
+        self.assertIsNone(ev.meta(), "only one challenger runs at a time")
+
+    def test_a_challenger_brief_that_wins_its_trials_is_promoted(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        (d / "evolution" / "briefs").mkdir()
+        (d / "evolution" / "briefs" / "brief-x.md").write_text("better {count} {evidence} {history} {slug} {gates} {minutes} {eval_cmd}")
+        for verdict, brief in [("accepted", "briefs/brief-x.md")] * 4 + [("rejected", "brief.md")] * 4:
+            ev.record({"kind": "lesson", "key": "k", "verdict": verdict, "brief": brief})
+        [rec] = ev.settle_briefs()
+        self.assertEqual(rec["verdict"], "promoted")
+        self.assertTrue((d / "harness" / "evolve" / "brief.md").read_text().startswith("better"))
+        self.assertEqual(list(ev.brief_variants()), ["brief.md"])
+        self.assertNotEqual((ROOT / "harness" / "evolve" / "brief.md").read_text()[:6], "better")
+
     def test_pruning_keeps_a_skill_the_evals_need_and_retires_one_they_do_not(self):
         d = make_repo()
         ev = evolve.Evolution(d)
@@ -253,7 +380,8 @@ class EvolveTest(unittest.TestCase):
         report = (d / "evolution" / "LEDGER.md").read_text()
         self.assertIn("| lesson |", report)
         self.assertIn("| prune |", report)
-        self.assertIn("2 attempts", report)
+        self.assertIn("| meta |", report)
+        self.assertIn("3 attempts", report)
 
 
 if __name__ == "__main__":

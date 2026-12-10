@@ -10,3 +10,9 @@ Written by `harness/evolve.py report` from `evolution/ledger.jsonl`. Rules: `evo
 | 2026-12-10 | lesson | Prove a fix's check tests the asked-for property on the bug and two different correct fixes | rejected | new case lesson-567e2b4aac scored 0.50 with a gain of +0.00 over no plugin | 0.96 -> 0.89 | $8.65 |
 
 4 attempts, 1 accepted, $17.94 spent.
+
+## Lesson briefs
+
+| brief | accepted (archived count half) | not accepted |
+|---|---:|---:|
+| brief.md | 0 | 2 |

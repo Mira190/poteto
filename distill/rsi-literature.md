@@ -41,14 +41,21 @@ Compiled 2026-12-10 from two literature surveys. The research agents opened most
 | Pruning tries skills no eval case covers before covered ones | SkillOps (arXiv:2605.13716), Xiong et al. | `prune` |
 | Every attempt is ledgered with its cost, so the loop's own value can be measured | SICA (arXiv:2504.15228) | `evolution/ledger.jsonl` |
 
-## Queued, in order
+## Added in the second round (2026-12-10)
 
-1. **Archive and parent selection.** Keep rejected-but-close branches, and pick what to build on by descendants' acceptance (HGM, DGM).
-2. **Explore K small edits per lesson, then integrate.** Run the full eval only on the merged candidate (ELITE, arXiv:2611.21056; GEPA merge).
-3. **Routing evals.** When a skill is added or edited, rewrite its description against its nearest neighbour, and check that each skill still fires on its own prompts (Skill++).
-4. **An independent auditor agent.** It reads each accepted diff for weakened checks or special-casing of eval inputs (Harness Tampering; Skill∞, arXiv:2610.35434).
-5. **Backward-transfer report.** Track scores on early lessons' cases after N later cycles (Continual Learning Exam, arXiv:2610.33956; Evo-Memory, arXiv:2511.20857).
-6. **Self-referential step, only after 1–4.** Evolve the lesson brief itself, scored by acceptance rate per dollar (STOP, arXiv:2310.02304; Promptbreeder, arXiv:2309.16797). Every survey warns that doing this before the referee is sealed mostly amplifies hacking.
+| Change | Evidence | Where |
+|---|---|---|
+| Close misses (no regression, new case beat no-plugin but not by 0.1) are kept as `evolve/archive/*` branches. The next attempt picks its starting point by Thompson sampling on how often each branch's children were accepted or came close. | HGM, DGM | `finish`, `parents`, `pick_parent` |
+| K agents per lesson, each with a different angle (executable check / eval-case design / smallest edit). Lanes that fail the deterministic checks are dropped, a single survivor is kept as is, and two or more are merged by an integrator. Only the integrated candidate is measured. | ELITE, GEPA merge, SpecForge | `explore`, `integrate.md`, `explore.k` |
+| Routing guard, both ways. (1) A changed or new skill description that overlaps another skill's beyond `max_description_overlap` is rejected before measurement. (2) A case whose `skill-fired` rate falls by more than `max_routing_drop` is rechecked with more runs and rejected if the drop holds. | Skill++ | `crowding`, `judge` |
+| An independent read-only auditor reviews every lesson the evals accepted, and can veto it. It checks for graders that check wording, eval special-casing, weakened checks and leaked private details. Its worktree is reset afterwards, so it cannot commit. | Harness Tampering, Skill∞ | `audit`, `audit.md` |
+| The ledger keeps every attempt's per-case baseline. The report shows each case's score when it joined and now, and marks the ones a later change unlearned. | Continual Learning Exam, Evo-Memory | `retention`, LEDGER.md "Retention" |
+| The lesson brief is itself evolved. After enough attempts, `meta` writes a challenger brief from the outcomes and the agents' final words; it must keep every placeholder and stay within 1.5x length. Briefs are chosen per attempt by Thompson sampling on acceptance, and a challenger replaces the incumbent only when P(better) >= 0.9 after enough trials. | STOP, Promptbreeder | `meta`, `settle_briefs`, `pick_brief` |
+
+## Still open
+
+- No calibration yet of the routing and audit thresholds on real data; both are set conservatively.
+- Archive selection is per lesson; cross-lesson transfer (building one lesson on another's archived branch) is not tried.
 
 ## Not adopted
 

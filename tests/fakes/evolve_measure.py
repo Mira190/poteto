@@ -31,7 +31,11 @@ for d in sorted(Path("evals").iterdir()):
     else:
         needs = os.environ.get("FAKE_NEEDS_SKILL")
         score, delta = (0.3 if needs and not Path("skills", needs).exists() else 0.9), 0.2
-    cases.append({"name": d.name, "runsPerCase": runs, "aggregates": {"score": score, "delta": delta}, "arms": {"with": []}})
+    fired = True
+    if candidate and d.name == "old" and os.environ.get("FAKE_FIRED_SEQ"):
+        fired = take("FAKE_FIRED_SEQ", 1) > 0.5
+    arms = {"with": [{"graders": [{"name": "skill-fired", "passed": fired}]} for _ in range(runs)]}
+    cases.append({"name": d.name, "runsPerCase": runs, "aggregates": {"score": score, "delta": delta}, "arms": arms})
 out = Path("evals/results", f"r{time.time_ns()}")
 out.mkdir(parents=True)
 total = sum(c["aggregates"]["score"] for c in cases) / len(cases)

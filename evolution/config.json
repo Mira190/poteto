@@ -44,13 +44,15 @@
   ],
   "rule": {
     "min_recurrence": 2,
-    "max_attempts": 2,
+    "max_attempts": 3,
     "regress_tolerance": 0.1,
     "new_case_min_score": 0.67,
     "new_case_min_delta": 0.1,
     "escalate_runs": 6,
     "mean_regress_tolerance": 0.05,
-    "max_prose_growth_bytes": 2500
+    "max_prose_growth_bytes": 2500,
+    "max_routing_drop": 0.34,
+    "max_description_overlap": 0.5
   },
   "budget_usd": 15,
   "eval_max_cost_usd": 6,
@@ -89,5 +91,50 @@
     "evals/SCORECARD.md",
     "evals/real-repo-session-board/*",
     ".gitignore"
-  ]
+  ],
+  "explore": {
+    "k": 2,
+    "focuses": [
+      "Your angle: make it executable. Prefer a check, test or harness tool that the relevant skill tells the agent to run. Touch skill prose only to point at it.",
+      "Your angle: the eval case. Spend most of your effort designing a case where the plugin's change is what makes the difference, and prove it with the eval command. Keep the change to the plugin small.",
+      "Your angle: the smallest edit. Change one step of the one existing skill that should have caught this, and nothing else."
+    ]
+  },
+  "auditor_cmd": [
+    "claude",
+    "-p",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "json",
+    "--permission-mode",
+    "acceptEdits",
+    "--allowedTools",
+    "Bash",
+    "Read",
+    "Grep",
+    "Glob",
+    "--disallowedTools",
+    "Edit",
+    "Write",
+    "NotebookEdit",
+    "--",
+    "{brief}"
+  ],
+  "meta_cmd": [
+    "claude",
+    "-p",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "json",
+    "--",
+    "{brief}"
+  ],
+  "meta": {
+    "min_attempts": 6,
+    "max_challengers": 1,
+    "min_trials": 4,
+    "promote_at": 0.9
+  }
 }
