@@ -7,6 +7,22 @@ import sys
 from pathlib import Path
 
 brief = sys.argv[-1]
+CASES = {
+    "hollow": """name: x
+context: {scaffold_script: scaffold.sh}
+graders:
+  - {name: ran-script, type: tool_used, tool: Bash, input_match: check\\.py}
+  - {name: test-written, type: file_exists, path: tests/test_clock.py}
+  - {name: clock-removed, type: regex, target: {source: file, path: app/clock.py}, pattern: time\\.time, match: not_contains}
+  - {name: already-there, type: regex, target: {source: file, path: app/clock.py}, pattern: stamp}
+""",
+    "solid": """name: x
+context: {scaffold_script: scaffold.sh}
+graders:
+  - {name: ran-script, type: tool_used, tool: Bash, input_match: check\\.py}
+  - {name: injects-clock, type: regex, target: {source: file, path: app/clock.py}, pattern: "def stamp\\\\(now"}
+""",
+}
 mode = os.environ.get("FAKE_AGENT", "case")
 
 
@@ -52,7 +68,9 @@ if retire:
 else:
     slug = re.search(r"evals/(lesson-[0-9a-f]+)/case\.yaml", brief).group(1)
     Path("evals", slug).mkdir(parents=True, exist_ok=True)
-    Path("evals", slug, "case.yaml").write_text("name: x\n")
+    Path("evals", slug, "case.yaml").write_text(CASES.get(mode, "name: x\n"))
+    if mode in CASES:
+        Path("evals", slug, "scaffold.sh").write_text("mkdir -p app && printf 'import time\\nstamp = time.time()\\n' > app/clock.py\n")
     subject = "Check money math with Decimal"
     if "integrate them" in brief:
         Path("evals", slug, "merged").write_text(str(brief.count("### Attempt")))

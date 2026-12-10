@@ -52,7 +52,8 @@
     "mean_regress_tolerance": 0.05,
     "max_prose_growth_bytes": 2500,
     "max_routing_drop": 0.34,
-    "max_description_overlap": 0.5
+    "max_description_overlap": 0.5,
+    "min_strong_graders": 1
   },
   "budget_usd": 15,
   "eval_max_cost_usd": 6,

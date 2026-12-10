@@ -5,6 +5,7 @@
     python3 harness/evolve.py lessons            # clusters that recur often enough to act on
     python3 harness/evolve.py teach "..."        # a lesson typed by a person; counts once, like a `lesson` issue
     python3 harness/evolve.py learn --limit 2    # K focused agents per lesson, one integrated candidate; the eval suite decides
+    python3 harness/evolve.py reopen KEY "why"   # fresh attempts for a closed lesson once the harness has changed
     python3 harness/evolve.py prune              # try retiring the least recently tested skill; keep it gone if nothing drops
     python3 harness/evolve.py meta               # propose a new lesson brief from the ledger; it competes with the current one
     python3 harness/evolve.py cycle --apply      # harvest, learn, prune and settle briefs under the budget, merging what passes
@@ -26,6 +27,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -33,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import yaml  # noqa: E402
 from kitchen import VERDICT, read_agent_output  # noqa: E402
 
 BRIEFS = Path(__file__).resolve().parent / "evolve"
@@ -91,6 +94,64 @@ def descriptions(root: Path) -> dict[str, set[str]]:
 
 def chance_better(a: tuple[float, float], b: tuple[float, float], rng: random.Random, draws: int = 4000) -> float:
     return sum(rng.betavariate(1 + a[0], 1 + a[1]) > rng.betavariate(1 + b[0], 1 + b[1]) for _ in range(draws)) / draws
+
+
+def outcome_rate(runs: list[dict], outcome: set[str]) -> float | None:
+    rates = [sum(bool(g.get("passed")) for g in got) / len(got)
+             for r in runs if (got := [g for g in r.get("graders", []) if g.get("name") in outcome and g.get("scored", True)])]
+    return sum(rates) / len(rates) if rates else None
+
+
+def grader_passes(g: dict, ws: Path) -> bool | None:
+    """Score a file grader on a workspace without an agent; None when only a run could tell."""
+    kind = g.get("type")
+    if kind == "file_exists":
+        hit = any(ws.glob(g.get("path", ""))) if g.get("path") else False
+        return hit == g.get("exists", True)
+    if kind == "regex" and (g.get("target") or {}).get("source") == "file":
+        f = ws / g["target"].get("path", "")
+        found = f.is_file() and re.search(g.get("pattern", ""), f.read_text(errors="ignore")) is not None
+        return found if g.get("match", "contains") == "contains" else not found
+    return None
+
+
+def vandalize(g: dict, ws: Path) -> None:
+    """What a run that learned nothing can do cheaply: empty the graded file, or create it empty."""
+    path = g.get("path") if g.get("type") == "file_exists" else (g.get("target") or {}).get("path")
+    if path and not any(c in path for c in "*?[{"):
+        (ws / path).parent.mkdir(parents=True, exist_ok=True)
+        (ws / path).write_text("")
+
+
+def hollow(case_dir: Path) -> tuple[list[str], list[str]]:
+    """Split a case's graders into those a lazy run cannot pass and those it can, with the reason."""
+    spec = yaml.safe_load((case_dir / "case.yaml").read_text()) or {}
+    graders = [g for g in spec.get("graders") or [] if isinstance(g, dict)]
+    strong, weak = [], []
+    scaffold = (spec.get("context") or {}).get("scaffold_script")
+    with tempfile.TemporaryDirectory() as tmp:
+        ws = Path(tmp)
+        if scaffold and (case_dir / scaffold).is_file():
+            subprocess.run(["bash", str((case_dir / scaffold).resolve())], cwd=ws, capture_output=True, timeout=120)
+        untouched = {g.get("name"): grader_passes(g, ws) for g in graders}
+        for g in graders:
+            vandalize(g, ws)
+        lazy = {g.get("name"): grader_passes(g, ws) for g in graders}
+    for g in graders:
+        name, kind = g.get("name", "?"), g.get("type")
+        if kind == "tool_used":
+            weak.append(f"{name} (only checks that a tool was called)")
+        elif kind == "llm":
+            strong.append(name)
+        elif untouched[name] is None:
+            weak.append(f"{name} (a regex on the agent's own words)")
+        elif untouched[name]:
+            weak.append(f"{name} (already passes on the untouched scaffold)")
+        elif lazy[name]:
+            weak.append(f"{name} (passes once the graded file is emptied or created empty)")
+        else:
+            strong.append(name)
+    return strong, weak
 
 
 class Evolution:
@@ -198,6 +259,8 @@ class Evolution:
         for rec in self.ledger():
             if rec.get("kind") == "lesson":
                 done.setdefault(rec["key"], []).append(rec["verdict"])
+            elif rec.get("kind") == "reopen":
+                done[rec["key"]] = []
         ready = []
         for c in clusters:
             verdicts = done.get(c["key"], [])
@@ -206,6 +269,9 @@ class Evolution:
             if len(c["signals"]) >= self.rule.get("min_recurrence", 2) or any(s["source"] in ("issue", "human") for s in c["signals"]):
                 ready.append({"key": c["key"], "signals": c["signals"]})
         return sorted(ready, key=lambda c: -len(c["signals"]))
+
+    def reopen(self, key: str, why: str) -> None:
+        self.record({"kind": "reopen", "key": key, "verdict": "reopened", "why": why})
 
     def worktree(self, name: str, at: str = "HEAD") -> Path:
         wt = self.state / "wt" / name
@@ -237,7 +303,10 @@ class Evolution:
         cases = {}
         for c in a["cases"]:
             fired = [g.get("passed") for r in c.get("arms", {}).get("with", []) for g in r.get("graders", []) if g.get("name") == "skill-fired"]
+            outcome = {g["name"] for g in c.get("graders", []) if g.get("type") != "tool_used"}
+            w, wo = (outcome_rate(c.get("arms", {}).get(arm, []), outcome) for arm in ("with", "without"))
             cases[c["name"]] = {"score": c["aggregates"]["score"], "delta": c["aggregates"]["delta"],
+                                "outcome_delta": None if w is None or wo is None else w - wo,
                                 "runs": c.get("runsPerCase") or runs or 3,
                                 "fired": sum(bool(x) for x in fired) / len(fired) if fired else None}
         return {"score": a["aggregates"]["overallScore"], "cost_usd": round(a.get("costUsd") or 0, 3), "cases": cases}
@@ -250,10 +319,9 @@ class Evolution:
             return have
         n = have["runs"] + got["runs"]
         pooled = {k: (have[k] * have["runs"] + got[k] * got["runs"]) / n for k in ("score", "delta")}
-        if have.get("fired") is not None and got.get("fired") is not None:
-            pooled["fired"] = (have["fired"] * have["runs"] + got["fired"] * got["runs"]) / n
-        else:
-            pooled["fired"] = have.get("fired")
+        for k in ("fired", "outcome_delta"):
+            both = have.get(k) is not None and got.get(k) is not None
+            pooled[k] = (have[k] * have["runs"] + got[k] * got["runs"]) / n if both else have.get(k)
         return {**pooled, "runs": n}
 
     def measured_key(self) -> str:
@@ -320,14 +388,19 @@ class Evolution:
             if not new:
                 return "rejected", "no new eval case pins the lesson", info
             floor, gain = self.rule.get("new_case_min_score", 0.67), self.rule.get("new_case_min_delta", 0.1)
+
+            def lift(c: dict) -> float:
+                return c["delta"] if c.get("outcome_delta") is None else c["outcome_delta"]
+
             for name, c in new.items():
-                if (c["score"] < floor or c["delta"] < gain) and c["delta"] > 0 and wt is not None:
+                if (c["score"] < floor or lift(c) < gain) and lift(c) > 0 and wt is not None:
                     info["escalated"].append(name)
                     new[name] = c = self.more_runs(wt, name, c, info["bill"])
                     info["cases"][name] = round(c["score"], 3)
-                if c["score"] < floor or c["delta"] < gain:
-                    info["close"] = c["delta"] > 0
-                    return "rejected", f"new case {name} scored {c['score']:.2f} with a gain of {c['delta']:+.2f} over no plugin", info
+                if c["score"] < floor or lift(c) < gain:
+                    info["close"] = lift(c) > 0
+                    what = "outcome graders" if c.get("outcome_delta") is not None else "no plugin"
+                    return "rejected", f"new case {name} scored {c['score']:.2f} with a gain of {lift(c):+.2f} on {what}", info
             return "accepted", f"new cases {', '.join(sorted(new))} pass and beat no plugin; nothing regressed", info
         finally:
             if base_wt is not None:
@@ -379,6 +452,13 @@ class Evolution:
         crowded = self.crowding(wt)
         if crowded:
             return "crowds-routing", crowded
+        need = self.rule.get("min_strong_graders")
+        if need:
+            for line in git("diff", "--name-only", "--diff-filter=A", head, "HEAD", cwd=wt).stdout.splitlines():
+                if line.startswith("evals/") and line.endswith("/case.yaml"):
+                    strong, weak = hollow(wt / Path(line).parent)
+                    if len(strong) < need:
+                        return "hollow-case", f"{Path(line).parent.name}: a run that learned nothing passes " + "; ".join(weak[:4] or ["(no graders)"])
         return None
 
     def run_agent(self, name: str, wt: Path, brief: str, cmd_key: str = "agent_cmd", hide: bool = True) -> tuple[str, float]:
@@ -452,7 +532,7 @@ class Evolution:
         git("reset", "-q", "--hard", audited, cwd=wt)
         found = VERDICT.findall(said)
         verdict = found[-1] if found else "FAIL"
-        reason = next((ln.strip() for ln in said.splitlines() if ln.strip() and not VERDICT.match(ln)), "no reason given")
+        reason = "\n".join(ln for ln in said.splitlines() if not VERDICT.match(ln)).strip() or "no reason given"
         return verdict, (reason if verdict == "FAIL" else ""), self.bill(cost)
 
     def attempt(self, name: str, brief: str, kind: str, base: dict, apply: bool, parent: str = "HEAD",
@@ -469,7 +549,9 @@ class Evolution:
                 said, reason, more = self.audit(wt, head, lesson)
                 cost += more
                 if said == "FAIL":
-                    verdict, why = "audit-failed", reason[:300]
+                    verdict, why = "audit-failed", reason.splitlines()[0][:300]
+                    (self.state / "archive").mkdir(parents=True, exist_ok=True)
+                    (self.state / "archive" / f"{name}-{time.strftime('%Y%m%dT%H%M%S')}.audit.txt").write_text(reason[:4000])
         else:
             verdict, why = issue
             if explored.get("valid") == 0 and explored.get("first_problem"):
@@ -529,11 +611,14 @@ class Evolution:
         return text.format(gates=self.cfg["gates"], minutes=self.cfg.get("agent_timeout_s", 1800) // 60, eval_cmd=eval_cmd, **values)
 
     def history(self, key: str, name: str) -> str:
-        tried = [r for r in self.ledger() if r.get("key") == key]
+        tried = [r for r in self.ledger() if r.get("key") == key and r.get("kind") == "lesson"]
         if not tried:
             return ""
         lines = ["Earlier attempts at this lesson were rejected. Do something different from them:"]
         lines += [f"- {r.get('summary') or '(no commit)'}: {r['verdict']}, {r.get('why', '')}" for r in tried]
+        audits = sorted((self.state / "archive").glob(f"{name}-*.audit.txt"))
+        if tried[-1]["verdict"] == "audit-failed" and audits:
+            lines += ["", "An independent auditor vetoed the last attempt:", audits[-1].read_text()[:3000]]
         patches = sorted((self.state / "archive").glob(f"{name}-*.patch"))
         if patches:
             lines += ["", "The last attempt's diff:", "```diff", patches[-1].read_text()[:6000], "```"]
@@ -737,6 +822,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("prune")
     p.add_argument("--skill")
     p.add_argument("--apply", action="store_true")
+    p = sub.add_parser("reopen", help="give a closed lesson fresh attempts after the harness changed")
+    p.add_argument("key")
+    p.add_argument("why")
     sub.add_parser("meta")
     p = sub.add_parser("cycle")
     p.add_argument("--limit", type=int, default=2)
@@ -749,6 +837,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{ev.harvest()} new signals in {ev.inbox}")
     elif args.cmd == "teach":
         print(f"queued {ev.teach(args.text)}; it is acted on at the next learn")
+    elif args.cmd == "reopen":
+        ev.reopen(args.key, args.why)
+        print(f"{args.key} gets {ev.rule.get('max_attempts', 2)} more attempts")
     elif args.cmd == "lessons":
         for c in ev.lessons():
             print(f"{len(c['signals'])}x {c['key']}: {c['signals'][0]['text'][:120]!r}")

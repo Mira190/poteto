@@ -317,6 +317,40 @@ class EvolveTest(unittest.TestCase):
         log = subprocess.run(["git", "log", "--format=%s"], cwd=d, text=True, capture_output=True).stdout
         self.assertNotIn("auditor sneaked", log)
 
+    def test_a_case_a_lazy_run_could_pass_is_refused_before_any_eval(self):
+        d = make_repo(rule={"min_strong_graders": 1})
+        _, rec = self.learn_once(d, FAKE_AGENT="hollow")
+        self.assertEqual(rec["verdict"], "hollow-case")
+        for reason in ("only checks that a tool was called", "untouched scaffold", "emptied or created empty"):
+            self.assertIn(reason, rec["why"])
+        self.assertIsNone(rec["score"], "refused before the eval spent anything")
+        d = make_repo(rule={"min_strong_graders": 1})
+        _, rec = self.learn_once(d, FAKE_AGENT="solid")
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+
+    def test_the_gain_of_a_new_case_counts_outcome_graders_not_tool_calls(self):
+        d = make_repo()
+        _, rec = self.learn_once(d, FAKE_OUTCOME="0.67,0.67")
+        self.assertEqual(rec["verdict"], "rejected")
+        self.assertIn("on outcome graders", rec["why"])
+        d = make_repo()
+        _, rec = self.learn_once(d, FAKE_OUTCOME="1,0.33")
+        self.assertEqual(rec["verdict"], "accepted", rec["why"])
+
+    def test_the_next_attempt_reads_why_the_auditor_vetoed_and_a_closed_lesson_can_be_reopened(self):
+        d = make_repo(auditor_cmd=[sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"])
+        ev, rec = self.learn_once(d, FAKE_AUDIT="FAIL")
+        self.assertEqual(rec["verdict"], "audit-failed")
+        seen = d.parent / f"{d.name}-brief"
+        with mock.patch.dict(os.environ, {"FAKE_BRIEF": str(seen), "FAKE_AUDIT": "FAIL"}):
+            ev.learn(limit=1, apply=True)
+        self.assertIn("An independent auditor vetoed the last attempt:\nThe eval case checks wording", seen.read_text())
+        self.assertEqual(ev.lessons(), [])
+        ev.reopen(rec["key"], "the loop now refuses hollow cases")
+        [lesson] = ev.lessons()
+        self.assertEqual(lesson["key"], rec["key"])
+        self.assertIn("reopened", ev.report())
+
     def test_retention_flags_a_case_a_later_change_unlearned(self):
         d = make_repo()
         ev, rec = self.learn_once(d)

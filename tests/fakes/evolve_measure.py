@@ -34,8 +34,15 @@ for d in sorted(Path("evals").iterdir()):
     fired = True
     if candidate and d.name == "old" and os.environ.get("FAKE_FIRED_SEQ"):
         fired = take("FAKE_FIRED_SEQ", 1) > 0.5
-    arms = {"with": [{"graders": [{"name": "skill-fired", "passed": fired}]} for _ in range(runs)]}
-    cases.append({"name": d.name, "runsPerCase": runs, "aggregates": {"score": score, "delta": delta}, "arms": arms})
+    arms = {"with": [{"graders": [{"name": "skill-fired", "passed": fired}]} for _ in range(runs)], "without": [{"graders": []} for _ in range(runs)]}
+    graders = [{"name": "skill-fired", "type": "tool_used"}]
+    if d.name.startswith("lesson-") and os.environ.get("FAKE_OUTCOME"):
+        rates = [float(x) for x in os.environ["FAKE_OUTCOME"].split(",")]
+        graders.append({"name": "result", "type": "regex"})
+        for arm, rate in zip(("with", "without"), rates, strict=True):
+            for i, r in enumerate(arms[arm]):
+                r["graders"].append({"name": "result", "passed": i < round(rate * runs)})
+    cases.append({"name": d.name, "runsPerCase": runs, "aggregates": {"score": score, "delta": delta}, "arms": arms, "graders": graders})
 out = Path("evals/results", f"r{time.time_ns()}")
 out.mkdir(parents=True)
 total = sum(c["aggregates"]["score"] for c in cases) / len(cases)

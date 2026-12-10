@@ -52,6 +52,17 @@ Compiled 2026-12-10 from two literature surveys. The research agents opened most
 | The ledger keeps every attempt's per-case baseline. The report shows each case's score when it joined and now, and marks the ones a later change unlearned. | Continual Learning Exam, Evo-Memory | `retention`, LEDGER.md "Retention" |
 | The lesson brief is itself evolved. After enough attempts, `meta` writes a challenger brief from the outcomes and the agents' final words; it must keep every placeholder and stay within 1.5x length. Briefs are chosen per attempt by Thompson sampling on acceptance, and a challenger replaces the incumbent only when P(better) >= 0.9 after enough trials. | STOP, Promptbreeder | `meta`, `settle_briefs`, `pick_brief` |
 
+## Added in the third round (2026-12-10)
+
+The auditor's veto in real attempt 3 showed that the eval gate could be passed by a case that tests nothing. These changes make that check deterministic and cheap, so the auditor is the last line of defense instead of the only one.
+
+| Change | Evidence | Where |
+|---|---|---|
+| A new case is refused before any eval spend unless at least `min_strong_graders` of its graders fail on a run that learned nothing. The case's scaffold is run offline; each file grader is scored on the untouched scaffold and again after every graded file is emptied or created empty. `tool_used` graders and regexes on the agent's own words never count; `llm` graders do. All five seed cases pass, and the vetoed case from attempt 3 has zero strong graders. | Harness Tampering, SpecBench, mutation testing | `hollow`, `problem` |
+| A new case's gain over no plugin is computed only from graders that are not `tool_used`, and taken from the per-run grader results. This closes the tautology the auditor found: a grader that checks the plugin's own script was run always passes with the plugin and always fails without it. On the seed cases this equals the eval's own delta, because `claude plugin eval` already leaves `skill-fired` out. | Miller "error bars", Harness Tampering | `outcome_rate`, `judge` |
+| The auditor's full reasoning goes into the next attempt's brief, not only its first line. | Reflexion, GEPA reflective feedback | `audit`, `history` |
+| `reopen KEY "why"` gives a closed lesson fresh attempts once the harness has changed. The reopening is a ledger record, so the earlier failures stay visible. | | `reopen`, `lessons` |
+
 ## Still open
 
 - No calibration yet of the routing and audit thresholds on real data; both are set conservatively.
