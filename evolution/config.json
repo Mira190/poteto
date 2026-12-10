@@ -1,16 +1,49 @@
 {
   "sources": {
-    "transcripts": ["~/.claude/projects"],
+    "transcripts": [
+      "~/.claude/projects"
+    ],
     "eval_results": "evals/results",
     "github_repo": "Mira190/poteto",
     "github_label": "lesson"
   },
   "gates": "ruff check . && python3 harness/check_skills.py . && python3 harness/comment_ratchet.py check . && python3 -m unittest discover -s tests",
-  "agent_cmd": ["claude", "-p", "--model", "sonnet", "--output-format", "json", "--permission-mode", "acceptEdits",
-                "--allowedTools", "Bash", "--", "{brief}"],
-  "measure_cmd": ["claude", "plugin", "eval", ".", "--model", "sonnet", "--runs", "3", "-j", "6", "--scaffold",
-                  "--allow-tools", "Bash", "Write", "Edit", "Edit(//tmp/**)", "--trust-plugin", "--no-publish",
-                  "--max-cost-usd", "{max_cost}"],
+  "agent_cmd": [
+    "claude",
+    "-p",
+    "--model",
+    "sonnet",
+    "--output-format",
+    "json",
+    "--permission-mode",
+    "acceptEdits",
+    "--allowedTools",
+    "Bash",
+    "--",
+    "{brief}"
+  ],
+  "measure_cmd": [
+    "claude",
+    "plugin",
+    "eval",
+    ".",
+    "--model",
+    "sonnet",
+    "--runs",
+    "3",
+    "-j",
+    "6",
+    "--scaffold",
+    "--allow-tools",
+    "Bash",
+    "Write",
+    "Edit",
+    "Edit(//tmp/**)",
+    "--trust-plugin",
+    "--no-publish",
+    "--max-cost-usd",
+    "{max_cost}"
+  ],
   "rule": {
     "min_recurrence": 2,
     "max_attempts": 2,
@@ -22,5 +55,22 @@
   "eval_max_cost_usd": 6,
   "agent_timeout_s": 1800,
   "eval_timeout_s": 3600,
-  "gate_timeout_s": 900
+  "gate_timeout_s": 900,
+  "protected": {
+    "always": [
+      "evolution/*",
+      "harness/evolve.py",
+      "harness/evolve/*",
+      "tests/test_evolve.py",
+      "tests/fakes/evolve_*"
+    ],
+    "existing": [
+      "tests/*",
+      "harness/check_skills.py",
+      "harness/comment_ratchet.py",
+      "CLAUDE.md",
+      "pyproject.toml",
+      ".claude-plugin/*"
+    ]
+  }
 }

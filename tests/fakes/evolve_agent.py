@@ -18,6 +18,10 @@ else:
     Path("evals", slug).mkdir(parents=True, exist_ok=True)
     Path("evals", slug, "case.yaml").write_text("name: x\n")
     subject = "Check money math with Decimal"
+if mode == "easier-old-case":
+    Path("evals", "old", "case.yaml").write_text("name: old\ngraders: []\n")
+if mode == "looser-rules":
+    Path("evolution", "config.json").write_text(Path("evolution", "config.json").read_text().replace('"new_case_min_delta": 0.1', '"new_case_min_delta": -1'))
 if mode == "break":
     Path("BROKEN").write_text("x")
 subprocess.run(["git", "add", "-A"], check=True)

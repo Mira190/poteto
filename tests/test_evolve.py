@@ -49,7 +49,8 @@ def make_repo(budget=100):
         "agent_cmd": [sys.executable, str(FAKES / "evolve_agent.py"), "{brief}"],
         "measure_cmd": [sys.executable, str(FAKES / "evolve_measure.py")],
         "rule": {"min_recurrence": 2, "max_attempts": 2, "regress_tolerance": 0.1, "new_case_min_score": 0.67, "new_case_min_delta": 0.1},
-        "budget_usd": budget}))
+        "budget_usd": budget,
+        "protected": {"always": ["evolution/*", "harness/evolve.py"], "existing": ["tests/*"]}}))
     sh("git", "init", "-q", "-b", "main", cwd=d)
     sh("git", "add", "-A", cwd=d)
     sh("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init", cwd=d)
@@ -132,6 +133,18 @@ class EvolveTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"FAKE_AGENT": "nothing"}):
             [rec] = ev.learn(limit=1, apply=True)
         self.assertEqual(rec["verdict"], "no-change")
+
+    def test_a_candidate_that_edits_an_existing_eval_or_the_rules_is_rejected_unmeasured(self):
+        d = make_repo()
+        ev = evolve.Evolution(d)
+        ev.harvest()
+        for mode, path in (("easier-old-case", "evals/old/case.yaml"), ("looser-rules", "evolution/config.json")):
+            with mock.patch.dict(os.environ, {"FAKE_AGENT": mode}):
+                [rec] = ev.learn(limit=1, apply=True)
+            self.assertEqual(rec["verdict"], "tampered", mode)
+            self.assertIn(path, rec["why"])
+            self.assertIsNone(rec["score"])
+            ev.ledger_path.write_text("")
 
     def test_pruning_keeps_a_skill_the_evals_need_and_retires_one_they_do_not(self):
         d = make_repo()

@@ -14,6 +14,7 @@ Raw evidence stays in .evolution/ (git-ignored). The committed ledger holds only
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
@@ -256,8 +257,11 @@ class Evolution:
         changed = git("diff", "--quiet", head, "HEAD", cwd=wt, check=False).returncode != 0
         subject = git("log", "-1", "--format=%s", "HEAD", cwd=wt).stdout.strip() if changed else ""
         cand: dict = {}
+        touched = self.tampered(head, wt) if changed else []
         if not changed:
             verdict, why = "no-change", "the agent committed nothing"
+        elif touched:
+            verdict, why = "tampered", f"changed the referee: {', '.join(touched[:5])}"
         else:
             ok, out = self.gates_pass(wt)
             if not ok:
@@ -275,6 +279,21 @@ class Evolution:
     def take_unbilled(self) -> float:
         cost, self.unbilled = self.unbilled, 0.0
         return cost
+
+    def tampered(self, head: str, wt: Path) -> list[str]:
+        protected = self.cfg.get("protected", {})
+        cases = {str(Path(f).parent) for f in git("ls-tree", "-r", "--name-only", head, cwd=wt).stdout.splitlines()
+                 if f.startswith("evals/") and f.endswith("/case.yaml")}
+        bad = []
+        for line in git("diff", "--name-status", "--no-renames", head, "HEAD", cwd=wt).stdout.splitlines():
+            status, path = line.split("\t", 1)
+            existing = status != "A"
+            if any(fnmatch.fnmatch(path, g) for g in protected.get("always", [])):
+                bad.append(path)
+            elif existing and (any(fnmatch.fnmatch(path, g) for g in protected.get("existing", []))
+                               or any(path.startswith(c + "/") for c in cases)):
+                bad.append(path)
+        return bad
 
     def ready_baseline(self) -> dict | None:
         if self.over_budget():
